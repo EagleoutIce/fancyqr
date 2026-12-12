@@ -14,8 +14,7 @@
 % The Current Maintainer of this work is Florian Sihler
 %
 % This work consists of the fancyqr.sty, alongside the `fancyqr-style-*.code` files and the documentation `fancyqr-doc.tex`.
-\def\filename{fancyqr}
-\ProvidesPackage{\filename}[2026/10/18 version v2.5 Fancy QR-Codes]
+\ProvidesPackage{fancyqr}[2026/10/18 version v2.5 Fancy QR-Codes]
 \RequirePackage{pict2e, xfp, qrcode}
 
 % the gradient is affine in the module coordinates: trigonometry once per code,
@@ -75,7 +74,7 @@
 % \color{#1}, kept per mixture #1 and current color as xcolor parses a mixture
 % slowly (unless xcolor transforms colors on display)
 \def\fancyqr@mixcolor#1{%
-   \edef\fancyqr@mix@key{fancyqr@mix@#1@\detokenize\expandafter{\XC@current@color}}%
+   \edef\fancyqr@mix@key{fancyqr@mix@\iffancyqr@faint@ f\fi#1@\detokenize\expandafter{\XC@current@color}}%
    \ifblendcolors\let\fancyqr@mix@key\relax\fi
    \ifmaskcolors\let\fancyqr@mix@key\relax\fi
    \ifconvertcolorsU\let\fancyqr@mix@key\relax\fi
@@ -114,7 +113,7 @@
 \def\fancyqr@passes{1}\newcount\fancyqr@pass
 % styles opt in to the diagonal neighbours and to figures, see \FancyQrFigure
 \newif\iffancyqr@diag@ \newif\iffancyqr@fig@ \newcount\fancyqr@fig@n \let\fancyqr@figures\@empty
-\def\fancyqr@fig@reset{\let\fancyqr@figures\@empty\fancyqr@fig@n\z@\fancyqr@diag@false\fancyqr@fig@false}
+\def\fancyqr@fig@reset{\let\fancyqr@figures\@empty\fancyqr@fig@n\z@\def\fancyqr@dr@n@{300}\fancyqr@diag@false\fancyqr@fig@false}
 
 % O 1 O
 % 2 X 3
@@ -174,45 +173,22 @@
 }
 \def\fancyqr@rounded@rect@close{\fillpath}
 
-% [#3][#2]  the neighbourhood-to-corner table; #1 draws a tile from its four
-% [#4][#1]  corner flags, so a style can reuse the shape
+% the 16 combinations of dark neighbours (up, left, right, down)
+\def\fancyqr@combos#1{#10000#11000#10001#10100#10010#11100#11010#10101#10011#11001#10110#11111#10111#11011#11101#11110}
+% one flag per corner from them (bottom right, top right, top left, bottom left),
+% 1 if it lies between two white neighbours
+\def\fancyqr@nor#1#2{{\ifnum#1#2=\z@1\else0\fi}}
+\def\fancyqr@corners#1#2#3#4{\fancyqr@nor#3#4\fancyqr@nor#1#3\fancyqr@nor#1#2\fancyqr@nor#2#4}
+% #1 draws a tile from these corner flags, so a style can reuse the shape
 \def\FancyQrRoundedPatterns#1{%
-\qr@newpattern0000{#1{1}{1}{1}{1}}% .
-\qr@newpattern1000{#1{1}{0}{0}{1}}% | | - -
-\qr@newpattern0001{#1{0}{1}{1}{0}}%
-\qr@newpattern0100{#1{1}{1}{0}{0}}%
-\qr@newpattern0010{#1{0}{0}{1}{1}}%
-\qr@newpattern1100{#1{1}{0}{0}{0}}% bottom right
-\qr@newpattern1010{#1{0}{0}{0}{1}}% bottom left
-\qr@newpattern0101{#1{0}{1}{0}{0}}% top right
-\qr@newpattern0011{#1{0}{0}{1}{0}}% top left
-\qr@newpattern1001{#1{0}{0}{0}{0}}% straights, enclosed and t's
-\qr@newpattern0110{#1{0}{0}{0}{0}}%
-\qr@newpattern1111{#1{0}{0}{0}{0}}%
-\qr@newpattern0111{#1{0}{0}{0}{0}}%
-\qr@newpattern1011{#1{0}{0}{0}{0}}%
-\qr@newpattern1101{#1{0}{0}{0}{0}}%
-\qr@newpattern1110{#1{0}{0}{0}{0}}%
-}
-% the same table by the four neighbours instead of by the corners
+   \def\fancyqr@np##1##2##3##4{\edef\@tempa{\fancyqr@corners##1##2##3##4}%
+      \def\@tempb{\qr@newpattern##1##2##3##4}%
+      \expandafter\@tempb\expandafter{\expandafter#1\@tempa}}%
+   \fancyqr@combos\fancyqr@np}
+% ... and by the four neighbours instead of by the corners
 \def\FancyQrSidePatterns#1{%
-\qr@newpattern0000{#1{0}{0}{0}{0}}%
-\qr@newpattern1000{#1{1}{0}{0}{0}}%
-\qr@newpattern0001{#1{0}{0}{0}{1}}%
-\qr@newpattern0100{#1{0}{1}{0}{0}}%
-\qr@newpattern0010{#1{0}{0}{1}{0}}%
-\qr@newpattern1100{#1{1}{1}{0}{0}}%
-\qr@newpattern1010{#1{1}{0}{1}{0}}%
-\qr@newpattern0101{#1{0}{1}{0}{1}}%
-\qr@newpattern0011{#1{0}{0}{1}{1}}%
-\qr@newpattern1001{#1{1}{0}{0}{1}}%
-\qr@newpattern0110{#1{0}{1}{1}{0}}%
-\qr@newpattern1111{#1{1}{1}{1}{1}}%
-\qr@newpattern0111{#1{0}{1}{1}{1}}%
-\qr@newpattern1011{#1{1}{0}{1}{1}}%
-\qr@newpattern1101{#1{1}{1}{0}{1}}%
-\qr@newpattern1110{#1{1}{1}{1}{0}}%
-}
+   \def\fancyqr@np##1##2##3##4{\qr@newpattern##1##2##3##4{#1{##1}{##2}{##3}{##4}}}%
+   \fancyqr@combos\fancyqr@np}
 % the decorations other styles lend (see add=)
 \def\fancyqr@decor@reset{\let\fancyqr@decor@tile\relax\let\fancyqr@decor@after\@empty
    \def\fancyqr@dt@list{}\def\fancyqr@added{,}}
@@ -220,8 +196,11 @@
 \let\fancyqr@style@undo\relax % see \FancyQrStyleSet
 \let\fancyqr@fixed@extra\relax % a style may draw on top of the pattern shapes
 \let\fancyqr@style@begin\relax % ... and prepare every code before its modules
+% what every style starts from
+\def\fancyqr@style@reset{\def\fancyqr@passes{1}\let\fancyqr@fixed@extra\relax
+   \let\fancyqr@style@begin\relax\fancyqr@fig@reset\fancyqr@decor@reset}
 \def\FancyQrLoadDefault{%
-   \fancyqr@style@undo \def\fancyqr@passes{1}\let\fancyqr@fixed@extra\relax\let\fancyqr@style@begin\relax\fancyqr@fig@reset\fancyqr@decor@reset
+   \fancyqr@style@undo\fancyqr@style@reset
    \fancyqr@inner@true % this style knows about inner corners
    \FancyQrRoundedPatterns\fancyqr@rounded@rect
 }
@@ -229,37 +208,37 @@
 \def\@fancy@qr@default@name{default}
 
 % options set with \FancyQrStyleSet are undone by the next style
+\def\fancyqr@setcs{\do\fancyqr@finder@style\do\fancyqr@finder@core\do\fancyqr@finder@color\do\fancyqr@core@color
+   \do\fancyqr@finder@thickness\do\fancyqr@finder@radius\do\fancyqr@align@color\do\fancyqr@aligncore@color
+   \do\fancyqr@background}
+% \fancyqr@savecs and \fancyqr@restcs keep and bring back the macros of a list
+\def\fancyqr@savecs#1{\def\do##1{\expandafter\let\csname fancyqr@sv@\string##1\endcsname##1}#1}
+\def\fancyqr@restcs#1{\def\do##1{\expandafter\let\expandafter##1\csname fancyqr@sv@\string##1\endcsname}#1}
 \def\FancyQrStyleSet#1{%
 \colorlet{fancyqr@sv@tl}{qr@fancy@gradient@tl}\colorlet{fancyqr@sv@br}{qr@fancy@gradient@br}%
-\let\fancyqr@sv@fs\fancyqr@finder@style \let\fancyqr@sv@fk\fancyqr@finder@core
-\let\fancyqr@sv@fc\fancyqr@finder@color \let\fancyqr@sv@cc\fancyqr@core@color
-\let\fancyqr@sv@ft\fancyqr@finder@thickness \let\fancyqr@sv@fr\fancyqr@finder@radius
-\let\fancyqr@sv@ac\fancyqr@align@color \let\fancyqr@sv@ak\fancyqr@aligncore@color
-\let\fancyqr@sv@bg\fancyqr@background
+\fancyqr@savecs\fancyqr@setcs
 \def\fancyqr@style@undo{%
    \colorlet{qr@fancy@gradient@tl}{fancyqr@sv@tl}\colorlet{qr@fancy@gradient@br}{fancyqr@sv@br}%
-   \let\fancyqr@finder@style\fancyqr@sv@fs \let\fancyqr@finder@core\fancyqr@sv@fk
-   \let\fancyqr@finder@color\fancyqr@sv@fc \let\fancyqr@core@color\fancyqr@sv@cc
-   \let\fancyqr@finder@thickness\fancyqr@sv@ft \let\fancyqr@finder@radius\fancyqr@sv@fr
-   \let\fancyqr@align@color\fancyqr@sv@ac \let\fancyqr@aligncore@color\fancyqr@sv@ak
-   \let\fancyqr@background\fancyqr@sv@bg
+   \fancyqr@restcs\fancyqr@setcs
    \fancyqr@finder@update \let\fancyqr@style@undo\relax}%
 \fancyqrset{#1}}
 \def\FancyQrLoad#1{%
 \fancyqr@style@undo
 \protected@edef\fancyqr@loaded@style{#1}%
-\edef\fancyqr@stylesum{\fancyqr@sum{fancyqr-style-#1.code}}\def\fancyqr@stylestate{}\def\fancyqr@extras{}\def\fancyqr@since{}\def\fancyqr@style@since{}\def\fancyqr@ex@figs{}\let\fancyqr@hl@hook\relax%
+\edef\fancyqr@stylesum{\fancyqr@sum{fancyqr-style-#1.code}}%
+\let\fancyqr@stylestate\@empty\let\fancyqr@extras\@empty\let\fancyqr@since\@empty
+\let\fancyqr@style@since\@empty\let\fancyqr@ex@figs\@empty\let\fancyqr@hl@hook\relax
 \def\fancyqr@rounded@rect@close{\fillpath}%
 \fancyqr@inner@false % a style has to ask for inner roundings
-\def\fancyqr@passes{1}\let\fancyqr@fixed@extra\relax\let\fancyqr@style@begin\relax\fancyqr@fig@reset\fancyqr@decor@reset
+\fancyqr@style@reset
 \setkeys{fancyqr}{finder=inherit,finder core=auto}% the style owns the shapes
 \let\@tmp\newpattern\let\newpattern\qr@newpattern\@bsphack\def\@@tmp{#1}%
 \ifx\@@tmp\@fancy@qr@default@name\FancyQrLoadDefault\else
-\expandafter\edef\csname pingu@lib@#1@atcode\endcsname{\the\catcode`\@}%
-\catcode`\@=11\relax
-\input{fancyqr-style-#1.code}%
-\catcode`\@=\csname pingu@lib@#1@atcode\endcsname
+\fancyqr@readstyle{#1}%
 \fi\@esphack\let\newpattern\@tmp\let\@tmp\relax}
+% reads a style file with @ as a letter
+\def\fancyqr@readstyle#1{\expandafter\edef\csname fancyqr@at@#1\endcsname{\the\catcode`\@}\catcode`\@=11\relax
+   \input{fancyqr-style-#1.code}\catcode`\@=\csname fancyqr@at@#1\endcsname}
 \let\FancyQrInnerRoundings\fancyqr@inner@true
 \let\FancyQrNoInnerRoundings\fancyqr@inner@false
 % add=name: the decorations another style lends with \FancyQrLend, on top of
@@ -276,8 +255,7 @@
 \def\fancyqr@lend@extras#1{\edef\fancyqr@extras{\ifx\fancyqr@extras\@empty\else\fancyqr@extras,\fi#1}%
    \@for\@tempa:=#1\do{\expandafter\let\csname fancyqr@ex@v@\@tempa\endcsname\fancyqr@since}}
 \def\fancyqr@dt@run{\ifnum\fancyqr@pass=\fancyqr@passes\relax\ifcsname fancyqr@F@\the\i @\the\j\endcsname\else
-   \edef\@tempa{{\ifnum\@right\@down=\z@1\else0\fi}{\ifnum\@up\@right=\z@1\else0\fi}%
-      {\ifnum\@up\@left=\z@1\else0\fi}{\ifnum\@left\@down=\z@1\else0\fi}}%
+   \edef\@tempa{\fancyqr@corners\@up\@left\@right\@down}%
    \expandafter\fancyqr@dt@do\@tempa\fi\fi}
 \def\fancyqr@dt@do#1#2#3#4{\def\do##1{##1{#1}{#2}{#3}{#4}}\fancyqr@dt@list}
 \def\fancyqr@donor@cs{\do\FancyQrRoundedPatterns\do\FancyQrSidePatterns\do\FancyQrInnerRoundings
@@ -289,18 +267,16 @@
    \ifx\@tempa\fancyqr@loaded@style\in@true\fi
    \ifin@\else\edef\fancyqr@added{\fancyqr@added#1,}%
    \edef\fancyqr@stylesum{\fancyqr@stylesum+#1\fancyqr@sum{fancyqr-style-#1.code}}%
-   \def\do##1{\expandafter\let\csname fancyqr@sv@\string##1\endcsname##1}\fancyqr@donor@cs
+   \fancyqr@savecs\fancyqr@donor@cs
    \let\fancyqr@sv@begin\fancyqr@style@begin
    \let\FancyQrRoundedPatterns\@gobble\let\FancyQrSidePatterns\@gobble\let\FancyQrInnerRoundings\relax
    \let\FancyQrNoInnerRoundings\relax\let\FancyQrDiagonals\relax\let\FancyQrStyleSet\@gobble
    \let\FancyQrPasses\@gobble\def\FancyQrFigure{\@ifstar\@gobblefour\@gobblefour}\let\FancyQrExtras\@gobble
    \let\FancyQrExtraNeedsFigures\@gobble\let\fancyqr@style@undo\relax\let\newpattern\@gobblefive
    \fancyqr@donor@true\@bsphack
-   \expandafter\edef\csname pingu@lib@#1@atcode\endcsname{\the\catcode`\@}\catcode`\@=11\relax
-   \input{fancyqr-style-#1.code}%
-   \catcode`\@=\csname pingu@lib@#1@atcode\endcsname\@esphack\fancyqr@donor@false
+   \fancyqr@readstyle{#1}\@esphack\fancyqr@donor@false
    \let\fancyqr@style@begin\fancyqr@sv@begin
-   \def\do##1{\expandafter\let\expandafter##1\csname fancyqr@sv@\string##1\endcsname}\fancyqr@donor@cs\fi}
+   \fancyqr@restcs\fancyqr@donor@cs\fi}
 \define@key{fancyqr}{add}{\fancyqr@add{#1}}
 \let\fancyqr@add\FancyQrAdd
 \def\FancyQrPasses#1{\def\fancyqr@passes{#1}}
@@ -797,7 +773,20 @@
          {\@do@y@max-\@do@y@min+\@ne}{\@do@x@max-\@do@x@min+\@ne}%
    \fi
    \ifx\fancyqr@fig@at@\@empty\else\@for\@tempc:=\fancyqr@fig@at@\do{\expandafter\fancyqr@fig@put\@tempc\@nil}\fi
+   \fancyqr@fig@collect
    \let\fancyqr@fig@item\fancyqr@fig@place \fancyqr@figures}
+% the dark modules a figure may start at, once per code, row by row, as
+% \fancyqr@fig@cand{row}{column}{hash of the place without a salt}
+\def\fancyqr@fig@collect{\let\fancyqr@fig@cands\@empty
+   \fancyqr@fig@r\@ne\@whilenum\fancyqr@fig@r<\numexpr\@max@y+\@ne\relax\do{%
+      \let\@tempa\@empty\fancyqr@fig@c\@ne
+      \@whilenum\fancyqr@fig@c<\numexpr\@max@x+\@ne\relax\do{%
+         \fancyqr@fig@collect@\advance\fancyqr@fig@c\@ne}%
+      \edef\fancyqr@fig@cands{\unexpanded\expandafter{\fancyqr@fig@cands}\unexpanded\expandafter{\@tempa}}%
+      \advance\fancyqr@fig@r\@ne}}
+\def\fancyqr@fig@collect@{\fancyqr@fig@isx{\the\fancyqr@fig@r}{\the\fancyqr@fig@c}%
+   \edef\@tempa{\unexpanded\expandafter{\@tempa}\noexpand\fancyqr@fig@cand{\the\fancyqr@fig@r}{\the\fancyqr@fig@c}%
+      {\the\fancyqr@fig@hash0\fancyqr@fig@r\fancyqr@fig@c}}\fi\fi\fi}
 % place={name=row/column,...}: the figure name with the top left of its block at
 % the module given or, if its pattern does not fit there, as close as it fits,
 % before all other figures
@@ -1034,21 +1023,26 @@
    \ifnum\fancyqr@fig@p>\z@
       \csname fancyqr@fig@d@#2\endcsname
       \expandafter\let\expandafter\fancyqr@fig@test\csname fancyqr@fig@t@#2\endcsname
-      \edef\fancyqr@fig@rm{\the\numexpr\@max@y-\fancyqr@fig@h+\@ne}%
-      \edef\fancyqr@fig@cm{\the\numexpr\@max@x-\fancyqr@fig@w+\@ne}%
-      \fancyqr@fig@r\@ne \fancyqr@fig@rows
+      \edef\fancyqr@fig@o{\the\numexpr53*\fancyqr@fig@s}%
+      \ifnum\fancyqr@fig@kk=\z@
+         \ifnum\numexpr\fancyqr@fig@sr*\fancyqr@fig@sc\relax=\@ne\let\fancyqr@fig@cand\fancyqr@fig@cand@
+         \else\let\fancyqr@fig@cand\fancyqr@fig@cand@grid\fi
+      \else\let\fancyqr@fig@cand\fancyqr@fig@cand@off\fi
+      \fancyqr@fig@cands
    \fi}
-\def\fancyqr@fig@rows{%
-   \ifnum\fancyqr@fig@r>\fancyqr@fig@rm\relax\else
-      \fancyqr@fig@c\@ne \fancyqr@fig@cols
-      \advance\fancyqr@fig@r\fancyqr@fig@sr\relax
-      \expandafter\fancyqr@fig@rows\fi}
-\def\fancyqr@fig@cols{%
-   \ifnum\fancyqr@fig@c>\fancyqr@fig@cm\relax\else
-      \ifnum\fancyqr@fig@hash\fancyqr@fig@s\fancyqr@fig@r\fancyqr@fig@c<\fancyqr@fig@p\relax
-         \fancyqr@fig@test\fi
-      \advance\fancyqr@fig@c\fancyqr@fig@sc\relax
-      \expandafter\fancyqr@fig@cols\fi}
+% the hash of the place and the salt below the chance: try the pattern there
+\def\fancyqr@fig@cand@#1#2#3{\ifnum\numexpr\fancyqr@fig@mod{(#3+\fancyqr@fig@o)}\relax<\fancyqr@fig@p\relax
+   \fancyqr@fig@r#1\relax\fancyqr@fig@c#2\relax\fancyqr@fig@test\fi}
+% ... for a figure whose first module is \fancyqr@fig@kk right of its corner
+\def\fancyqr@fig@cand@off#1#2#3{\fancyqr@fig@r#1\relax\fancyqr@fig@c\numexpr#2-\fancyqr@fig@kk\relax
+   \ifnum\fancyqr@fig@c>\z@
+   \ifnum\numexpr\fancyqr@fig@rest\fancyqr@fig@r\fancyqr@fig@sr+\fancyqr@fig@rest\fancyqr@fig@c\fancyqr@fig@sc\relax=\z@
+   \ifnum\fancyqr@fig@hash\fancyqr@fig@s\fancyqr@fig@r\fancyqr@fig@c<\fancyqr@fig@p\relax
+      \fancyqr@fig@test\fi\fi\fi}
+% ... for one on a grid of its size
+\let\fancyqr@fig@cand@grid\fancyqr@fig@cand@off
+% the square of what #1-1 is off a multiple of #2
+\def\fancyqr@fig@rest#1#2{(#1-1-(#1-1)/#2*#2)*(#1-1-(#1-1)/#2*#2)}
 % the tiles around a figure take its modules for white, so they end cleanly
 % against its outline
 \def\fancyqr@fig@sides{%
@@ -1088,6 +1082,142 @@
    }}%
 }
 
+% integer arithmetic in sp, where 65536 is a module, is far cheaper than \fpeval:
+% \fancyqr@int\x{expression}, \fancyqr@sp{decimal} to sp and \fancyqr@pt{expression}
+% back to a decimal; \fancyqr@uni is a seeded random number below 65536
+\def\fancyqr@int#1#2{\edef#1{\the\numexpr#2\relax}}
+\def\fancyqr@pt#1{\strip@pt\dimexpr\numexpr#1\relax sp\relax}
+% an expandable path #3 kept under the key fancyqr@#1@#2, the points in it given as
+% \fancyqr@xy{x}{y} with expressions for \fpeval
+\def\fancyqr@keep@path#1#2#3{\ifcsname fancyqr@#1@#2\endcsname\else
+   \global\expandafter\edef\csname fancyqr@#1@#2\endcsname{#3}\fi\csname fancyqr@#1@#2\endcsname}
+\def\fancyqr@xy#1#2{(\fpeval{#1},\fpeval{#2})}
+\def\fancyqr@sp#1{\number\dimexpr\fpeval{#1}\p@\relax}
+\ifdefined\pdfuniformdeviate\def\fancyqr@uni{\pdfuniformdeviate65536 }%
+\else\ifdefined\uniformdeviate\def\fancyqr@uni{\uniformdeviate65536 }%
+\else\def\fancyqr@uni{\csname int_rand:nn\endcsname{0}{65535}}\fi\fi
+
+% drawings from named points: \fancyqr@D{style}{key}{definitions}{drawing}
+% keeps the drawing under the key; in it \M(p), \L(p), \C(p)(p)(p) move, line and
+% curve, \A(c){r}{from}{to} continues with an arc, \O(c){r} and \E(c){rx}{ry}
+% are a circle and an ellipse, \B(p)(q) a box, \Z, \F, \S close, fill and
+% stroke, \T{w} sets the line width, \R round caps and joins, \K{c} a color of
+% the palette fancyqr@<style>@c, \KK{c} any color; a point p is x,y (expressions, braced if they
+% hold parentheses, or a macro that holds both) mapped by
+% \fancyqr@dr@map{a}{b}{c}{d}{e}{f} to (ax+by+e,cx+dy+f), the identity unless
+% the definitions set another one
+\def\fancyqr@dr@map#1#2#3#4#5#6{\def\fancyqr@dr@P##1{\expandafter\fancyqr@dr@P@\expanded{##1}\@nil}%
+   \def\fancyqr@dr@P@##1,##2\@nil{\fpeval{(#1)*(##1)+(#2)*(##2)+(#5)},\fpeval{(#3)*(##1)+(#4)*(##2)+(#6)}}}%
+% the identity: a plain number stays as it is, anything else is evaluated
+\def\fancyqr@dr@id{\def\fancyqr@dr@P##1{\expandafter\fancyqr@dr@P@\expanded{##1}\@nil}%
+   \def\fancyqr@dr@P@##1,##2\@nil{\fancyqr@dr@n{##1},\fancyqr@dr@n{##2}}}%
+\def\fancyqr@dr@n#1{\expandafter\fancyqr@dr@nf\detokenize{#1}\relax{#1}}%
+\def\fancyqr@dr@nf#1{\if-#1\expandafter\fancyqr@dr@nl\else\expandafter\fancyqr@dr@nl\expandafter#1\fi}%
+\def\fancyqr@dr@nl#1{\ifx\relax#1\expandafter\fancyqr@dr@nyes\else\expandafter\fancyqr@dr@nc\fi#1}%
+\def\fancyqr@dr@nc#1{\ifcsname fancyqr@xm@ok#1\endcsname\expandafter\fancyqr@dr@nl\else\expandafter\fancyqr@dr@nno\fi}%
+\def\fancyqr@dr@nyes#1#2{#2}\def\fancyqr@dr@nno#1\relax#2{\fpeval{#2}}%
+\@for\@tempa:=0,1,2,3,4,5,6,7,8,9,.\do{\expandafter\let\csname fancyqr@xm@ok\@tempa\endcsname\@empty}%
+% the mirror x -> #1-x
+\def\fancyqr@dr@mirror#1{\def\fancyqr@dr@P##1{\expandafter\fancyqr@dr@P@\expanded{##1}\@nil}%
+   \def\fancyqr@dr@P@##1,##2\@nil{\fpeval{#1-(##1)},\fancyqr@dr@n{##2}}}%
+\def\fancyqr@D#1#2#3#4{\ifcsname fancyqr@#1@D@#2\endcsname\else\begingroup
+   \def\fancyqr@dr@pre{fancyqr@#1@}\fancyqr@dr@id\fancyqr@dr@dsl#3%
+   \expandafter\xdef\csname fancyqr@#1@D@#2\endcsname{#4}\endgroup\fi
+   \csname fancyqr@#1@D@#2\endcsname}%
+\def\fancyqr@dr@dsl{%
+   \def\M(##1){\noexpand\moveto(\fancyqr@dr@P{##1})}\def\L(##1){\noexpand\lineto(\fancyqr@dr@P{##1})}%
+   \def\C(##1)(##2)(##3){\noexpand\curveto(\fancyqr@dr@P{##1})(\fancyqr@dr@P{##2})(\fancyqr@dr@P{##3})}%
+   \def\A(##1){\expandafter\fancyqr@dr@A\expanded{##1}\@nil}%
+   \def\E(##1)##2##3{\expandafter\fancyqr@dr@E\expanded{##1}\@nil{##2}{##3}}%
+   \def\O(##1)##2{\E(##1){##2}{##2}}%
+   \def\B(##1)(##2){\expandafter\fancyqr@dr@B\expanded{##1,##2}\@nil}%
+   \def\Z{\noexpand\closepath}\def\F{\noexpand\fillpath}\def\S{\noexpand\strokepath}%
+   \def\T##1{\noexpand\linethickness{##1\noexpand\unitlength}}%
+   \def\R{\noexpand\roundcap\noexpand\roundjoin}\def\K##1{\noexpand\fancyqr@mixcolor{\fancyqr@dr@pre##1}}%
+   \def\KK##1{\noexpand\fancyqr@mixcolor{##1}}}%
+% an arc around #1,#2 with radius #3 from #4 to #5 degrees, a curve per quarter
+\def\fancyqr@dr@A#1,#2\@nil#3#4#5{%
+   \ifdim\fpeval{abs((#5)-(#4))}\p@>90.01\p@
+      \fancyqr@dr@Aq{#1}{#2}{#3}{#4}{(#4)+90*sign((#5)-(#4))}%
+      \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+   {\fancyqr@dr@A#1,#2\@nil{#3}{\fpeval{(#4)+90*sign((#5)-(#4))}}{#5}}{\fancyqr@dr@Aq{#1}{#2}{#3}{#4}{#5}}}%
+\def\fancyqr@dr@Aq#1#2#3#4#5{\noexpand\curveto
+   (\fancyqr@dr@P{#1+#3*(cosd(#4)-\fancyqr@dr@kk{#4}{#5}*sind(#4)),#2+#3*(sind(#4)+\fancyqr@dr@kk{#4}{#5}*cosd(#4))})%
+   (\fancyqr@dr@P{#1+#3*(cosd(#5)+\fancyqr@dr@kk{#4}{#5}*sind(#5)),#2+#3*(sind(#5)-\fancyqr@dr@kk{#4}{#5}*cosd(#5))})%
+   (\fancyqr@dr@P{#1+#3*cosd(#5),#2+#3*sind(#5)})}%
+\def\fancyqr@dr@E#1,#2\@nil#3#4{\noexpand\moveto(\fancyqr@dr@P{#1+(#3),#2})%
+   \fancyqr@dr@Eq{#1}{#2}{#3}0{0}{#4}\fancyqr@dr@Eq{#1}{#2}0{#4}{-(#3)}0%
+   \fancyqr@dr@Eq{#1}{#2}{-(#3)}0{0}{-(#4)}\fancyqr@dr@Eq{#1}{#2}0{-(#4)}{#3}0\noexpand\closepath}%
+% a quarter from the center #1,#2 plus #3,#4 to it plus #5,#6
+\def\fancyqr@dr@Eq#1#2#3#4#5#6{\noexpand\curveto(\fancyqr@dr@P{#1+(#3)+.5523*(#5),#2+(#4)+.5523*(#6)})%
+   (\fancyqr@dr@P{#1+(#5)+.5523*(#3),#2+(#6)+.5523*(#4)})(\fancyqr@dr@P{#1+(#5),#2+(#6)})}%
+\def\fancyqr@dr@B#1,#2,#3,#4\@nil{\noexpand\moveto(\fancyqr@dr@P{#1,#2})\noexpand\lineto(\fancyqr@dr@P{#3,#2})%
+   \noexpand\lineto(\fancyqr@dr@P{#3,#4})\noexpand\lineto(\fancyqr@dr@P{#1,#4})\noexpand\closepath}%
+% #1 drawn in exact module units (tiles are drawn larger by their overlap,
+% toward their right and top), a figure also a little smaller, so that it keeps
+% clear of the tiles that reach into its block from the left and from below
+\def\fancyqr@dr@fit#1{{\ifcsname fancyqr@F@\the\i @\the\j\endcsname
+      \expandafter\expandafter\expandafter\fancyqr@dr@fitf\csname fancyqr@F@\the\i @\the\j\endcsname
+   \else\def\fancyqr@dr@k{0}\def\fancyqr@dr@s{1}\def\fancyqr@dr@tx{0}\def\fancyqr@dr@ty{0}\fi
+   \unitlength\qr@modulesize
+   \put(\fpeval{\fancyqr@dr@k*\fancyqr@edge@compensate/\qr@modulesize+\fancyqr@dr@tx},\fancyqr@dr@ty){%
+      \unitlength\fancyqr@dr@s\unitlength#1}}}%
+\def\fancyqr@dr@fitf#1#2{\def\fancyqr@dr@k{#2}\csname fancyqr@fig@d@#1\endcsname
+   \edef\@tempa{fancyqr@dr@S@\fancyqr@fig@w x\fancyqr@fig@h}%
+   \ifcsname\@tempa\endcsname\else
+      \global\expandafter\edef\csname\@tempa\endcsname{%
+         \def\noexpand\fancyqr@dr@s{\fpeval{min(1-.05/\fancyqr@fig@w,1-.05/\fancyqr@fig@h)}}%
+         \def\noexpand\fancyqr@dr@ty{\fpeval{(1-\fancyqr@fig@h)*(1-min(1-.05/\fancyqr@fig@w,1-.05/\fancyqr@fig@h))+.04}}}\fi
+   \csname\@tempa\endcsname\def\fancyqr@dr@tx{.04}}%
+% a variant 0 to #2-1 by the place of a figure, #1 a salt
+\def\fancyqr@dr@var#1#2{\the\numexpr(\fancyqr@fig@hash{#1}\i\j*#2+50)/100-1\relax}%
+% a figure of the style with the prefix #1: \fancyqr@dr@fig{prefix}{name}{chance}
+% {pattern}{variants}{definitions}{drawing}, the variant \fancyqr@dr@v by its place;
+% numbered apart, so that the figures around it keep their random places
+\def\fancyqr@dr@fig#1#2#3#4#5#6#7{\edef\@tempe{\fancyqr@fig@n\the\fancyqr@fig@n\relax}%
+   \fancyqr@fig@n\fancyqr@dr@n@\relax\edef\fancyqr@dr@n@{\the\numexpr\fancyqr@fig@n+1}%
+   \expandafter\fancyqr@dr@fig@\expandafter{\@tempe}{#1}{#2}{#3}{#4}{#5}{#6}{#7}}
+\def\fancyqr@dr@fig@#1#2#3#4#5#6#7#8{\FancyQrFigure{#3}{#4}{#5}{\fancyqr@dr@fit{%
+   \edef\fancyqr@dr@v{\fancyqr@dr@var{(60+\i*\j*3)}{#6}}\fancyqr@D{#2}{#3\fancyqr@dr@v}{#7}{#8}}}#1}
+% runs #1 at every white module in the open (white on all four sides, off the
+% patterns, the timing lines, the hole and the figures) with \fancyqr@dr@h from
+% 0 to 99 by the place and the seed
+\def\fancyqr@dr@scatter#1{{\unitlength\qr@modulesize\edef\fancyqr@dr@salt{\fancyqr@dr@rand{100}}%
+   \@tempcnta\@ne\@whilenum\@tempcnta<\numexpr\@max@y-1\relax\do{\advance\@tempcnta\@ne
+   \@tempcntb\@ne\@whilenum\@tempcntb<\numexpr\@max@x-1\relax\do{\advance\@tempcntb\@ne
+      \ifnum\fancyqr@dr@white\@tempcnta\@tempcntb=\z@\ifnum\@tempcnta=7 \else\ifnum\@tempcntb=7 \else
+      \ifcsname fancyqr@B@\the\@tempcnta @\the\@tempcntb\endcsname\else
+      \ifnum\fancyqr@dr@white{\@tempcnta-1}\@tempcntb\fancyqr@dr@white{\@tempcnta+1}\@tempcntb
+         \fancyqr@dr@white\@tempcnta{\@tempcntb-1}\fancyqr@dr@white\@tempcnta{\@tempcntb+1}=\z@
+         \edef\fancyqr@dr@h{\the\numexpr\@tempcnta*37+\@tempcntb*91+\@tempcnta*\@tempcntb*7+3*\fancyqr@dr@salt\relax}%
+         \edef\fancyqr@dr@h{\the\numexpr\fancyqr@dr@h-100*((\fancyqr@dr@h-50)/100)\relax}%
+         \put(\the\@tempcntb,\the\numexpr\@max@y-\@tempcnta\relax){#1}\fi\fi\fi\fi\fi}}}}
+\def\fancyqr@dr@white#1#2{\qr@matrixentry\fancyqr@currprint{\the\numexpr#1}{\the\numexpr#2}}
+% a finder core made of drawings around (0,0) in a square of three modules: #1 the
+% prefix, #2 and #3 its bounds, #4 the number of drawings \fancyqr@<prefix>@core{n}
+\def\fancyqr@dr@core#1#2#3#4{\put(\fpeval{(#2+#3)/2},\fpeval{(#2+#3)/2}){\unitlength\fpeval{(#3-#2)/3}\unitlength
+   \edef\fancyqr@dr@v{\fancyqr@dr@rand{#4}}\csname fancyqr@#1@core\endcsname\fancyqr@dr@v}}
+% a seeded random number from 0 to #1-1
+\def\fancyqr@dr@rand#1{\the\numexpr\csname int_rand:nn\endcsname{0}{#1-1}\relax}%
+% the definitions may turn a drawing by #1 degrees
+\def\fancyqr@dr@turn#1{\fancyqr@dr@map{cosd(#1)}{-sind(#1)}{sind(#1)}{cosd(#1)}00}%
+% #2 strokes (from #1 on) from radius #3 to #4, turned by #5 and leaning by
+% 12 degrees; dots of radius #4 on radius #3; the 5-pointed star outline
+% with radii #1, #2 from #3 degrees on
+\def\fancyqr@dr@spk#1#2#3#4#5{\ifnum#1<#2
+   \M({#3*cosd(360*#1/#2+#5)},{#3*sind(360*#1/#2+#5)})%
+   \L({#4*cosd(360*#1/#2+#5+(#3>0)*12)},{#4*sind(360*#1/#2+#5+(#3>0)*12)})%
+   \expandafter\fancyqr@dr@spk\expandafter{\the\numexpr#1+1\relax}{#2}{#3}{#4}{#5}\fi}%
+\def\fancyqr@dr@studs#1#2#3#4#5{\ifnum#1<#2
+   \O({#3*cosd(360*#1/#2+#5)},{#3*sind(360*#1/#2+#5)}){#4}%
+   \expandafter\fancyqr@dr@studs\expandafter{\the\numexpr#1+1\relax}{#2}{#3}{#4}{#5}\fi}%
+\def\fancyqr@dr@spt#1#2#3{\fancyqr@dr@rp{#2}{#3+36}\fancyqr@dr@rp{#1}{#3+72}\fancyqr@dr@rp{#2}{#3+108}%
+   \fancyqr@dr@rp{#1}{#3+144}\fancyqr@dr@rp{#2}{#3+180}\fancyqr@dr@rp{#1}{#3+216}\fancyqr@dr@rp{#2}{#3+252}%
+   \fancyqr@dr@rp{#1}{#3+288}\fancyqr@dr@rp{#2}{#3+324}\Z}%
+\def\fancyqr@dr@rp#1#2{\L({#1*cosd(#2)},{#1*sind(#2)})}%
+% the length of the handles of an arc
+\def\fancyqr@dr@kk#1#2{4/3*tand(((#2)-(#1))/4)}%
+
 \newif\if@fancyqr@image@
 
 \def\qr@white{0}\def\qr@black{1}%
@@ -1111,7 +1241,6 @@
    \endpicture
 }
 
-% --- persistence ---------------------------------------------------------------
 % a drawn code is recorded as what it puts on the page: positions (\fancyqr@P),
 % pict2e's literals (\fancyqr@L), color pushes and pops (\fancyqr@C, \fancyqr@Z)
 % and the image (\fancyqr@I), in a file <prefix><key>.fqr whose name hashes all

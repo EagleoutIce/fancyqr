@@ -3,17 +3,25 @@
 % \fancyqr@goo@drip
 \def\fancyqr@goo@ch#1#2{\@ifundefined{fancyqr@goo@#1}{\@namedef{fancyqr@goo@#1}{#2}}{}}%
 \fancyqr@goo@ch{bleed}{.34}\fancyqr@goo@ch{jitter}{.26}\fancyqr@goo@ch{drip}{.45}\fancyqr@goo@ch{round}{.5}%
-\def\fancyqr@goo@jt{\fancyqr@goo@jitter*(rand()-.5)}%
-% the roundness of a corner between two sides (#1, #2 1 for a neighbour), the
-% scale \fancyqr@goo@t of the control points in thousandths
-\def\fancyqr@goo@sett#1#2{\edef\fancyqr@goo@tf{\ifcase\numexpr#1+#2\relax.85\or.30\else.10\fi}%
-\edef\fancyqr@goo@t{\fpeval{round(1000*(1-\fancyqr@goo@tf*\fancyqr@goo@round+.5*\fancyqr@goo@jt))}}}%
+% the settings in sp and the scale of the control points of a corner with no,
+% one or two neighbours in thousandths, once per code
+\def\fancyqr@style@begin{%
+   \@for\@tempa:=bleed,jitter,drip\do{%
+      \expandafter\edef\csname fancyqr@goo@s@\@tempa\endcsname{\fancyqr@sp{\csname fancyqr@goo@\@tempa\endcsname}}}%
+   \@for\@tempa:=0/.85,1/.3,2/.1\do{\expandafter\fancyqr@goo@t@\@tempa\@nil}}%
+\def\fancyqr@goo@t@#1/#2\@nil{\expandafter\edef\csname fancyqr@goo@t#1\endcsname{\fpeval{round(1000*(1-#2*\fancyqr@goo@round))}}}%
+% a jitter around 0, and a random share of the setting #1
+\def\fancyqr@goo@jt{\fancyqr@goo@s@jitter*(\fancyqr@uni-32768)/65536}%
+\def\fancyqr@goo@sh@#1{\csname fancyqr@goo@s@#1\endcsname*\fancyqr@uni/65536}%
+% the roundness of a corner between two sides (#1, #2 1 for a neighbour)
+\def\fancyqr@goo@sett#1#2{\fancyqr@int\fancyqr@goo@t{\csname fancyqr@goo@t\the\numexpr#1+#2\relax\endcsname
+   +500*\fancyqr@goo@jt/65536}}%
 \def\fancyqr@goo@v#1{\csname fancyqr@goo@#1\endcsname}%
-\def\fancyqr@goo@lerp#1#2{\strip@pt\dimexpr\fancyqr@goo@v{#1}pt+(\fancyqr@goo@v{#2}pt-\fancyqr@goo@v{#1}pt)*\fancyqr@goo@t/1000\relax}%
+\def\fancyqr@goo@lerp#1#2{\fancyqr@pt{\fancyqr@goo@v{#1}+(\fancyqr@goo@v{#2}-\fancyqr@goo@v{#1})*\fancyqr@goo@t/1000}}%
 % a curve with the control points between the points #1,#2 and #3,#4 (names)
 % ending at #5,#6
 \def\fancyqr@goo@quarter#1#2#3#4#5#6{%
-\curveto(\fancyqr@goo@lerp{#1}{#3},\fancyqr@goo@lerp{#2}{#4})(\fancyqr@goo@lerp{#5}{#3},\fancyqr@goo@lerp{#6}{#4})(\fancyqr@goo@v{#5},\fancyqr@goo@v{#6})%
+\curveto(\fancyqr@goo@lerp{#1}{#3},\fancyqr@goo@lerp{#2}{#4})(\fancyqr@goo@lerp{#5}{#3},\fancyqr@goo@lerp{#6}{#4})(\fancyqr@pt{\fancyqr@goo@v{#5}},\fancyqr@pt{\fancyqr@goo@v{#6}})%
 }%
 % drips: \kk{xc}{hb}{hr/hb}{L}{rb/L}{sk}{hn} gives centre, half width of the base,
 % right/left width ratio, length, tip radius, tip shift and neck half width
@@ -59,8 +67,8 @@
 }%
 % a drip is stored with the x range it spans, the bottom edge joins up to it
 \def\fancyqr@goo@keep{%
-\expandafter\xdef\csname fancyqr@goo@a\the\fancyqr@goo@n\endcsname{\fancyqr@goo@xa}%
-\expandafter\xdef\csname fancyqr@goo@e\the\fancyqr@goo@n\endcsname{\fancyqr@goo@xe}%
+\expandafter\xdef\csname fancyqr@goo@a\the\fancyqr@goo@n\endcsname{\fancyqr@sp\fancyqr@goo@xa}%
+\expandafter\xdef\csname fancyqr@goo@e\the\fancyqr@goo@n\endcsname{\fancyqr@sp\fancyqr@goo@xe}%
 \expandafter\xdef\csname fancyqr@goo@p\the\fancyqr@goo@n\endcsname{\fancyqr@goo@sh}%
 }%
 \def\fancyqr@goo@dbl#1#2#3#4{%
@@ -122,37 +130,31 @@
 \xdef\fancyqr@goo@built{\fancyqr@goo@drip}%
 }%
 \def\fancyqr@goo@tile#1#2#3#4{%
-\roundjoin\roundcap
-\ifnum#1=\@ne\edef\fancyqr@goo@u{\fpeval{1+\fancyqr@goo@bleed+\fancyqr@goo@jt}}%
-\else\edef\fancyqr@goo@u{\fpeval{1-.5*\fancyqr@goo@jitter*rand()-.4*\fancyqr@goo@drip*rand()}}\fi
-\ifnum#3=\@ne\edef\fancyqr@goo@r{\fpeval{1+\fancyqr@goo@bleed+\fancyqr@goo@jt}}%
-\else\edef\fancyqr@goo@r{\fpeval{1-.5*\fancyqr@goo@jitter*rand()}}\fi
-\ifnum#2=\@ne\edef\fancyqr@goo@l{\fpeval{-\fancyqr@goo@bleed+\fancyqr@goo@jt}}%
-\else\edef\fancyqr@goo@l{\fpeval{.5*\fancyqr@goo@jitter*rand()}}\fi
-\edef\fancyqr@goo@ry{\fpeval{.5+.5*\fancyqr@goo@jt-.3*\fancyqr@goo@drip*rand()}}%
-\edef\fancyqr@goo@ly{\fpeval{.5+.5*\fancyqr@goo@jt-.3*\fancyqr@goo@drip*rand()}}%
-\edef\fancyqr@goo@ux{\fpeval{.5+.5*\fancyqr@goo@jt}}%
-\moveto(\fancyqr@goo@r,\fancyqr@goo@ry)%
-\fancyqr@goo@sett{#3}{#1}\fancyqr@goo@quarter{r}{ry}{r}{u}{ux}{u}%
-\fancyqr@goo@sett{#1}{#2}\fancyqr@goo@quarter{ux}{u}{l}{u}{l}{ly}%
-\ifnum#4=\@ne
-\edef\fancyqr@goo@d{\fpeval{-\fancyqr@goo@bleed-\fancyqr@goo@drip*rand()+\fancyqr@goo@jt}}%
-\edef\fancyqr@goo@dx{\fpeval{.5+.5*\fancyqr@goo@jt}}%
-\fancyqr@goo@sett{#2}{#4}\fancyqr@goo@quarter{l}{ly}{l}{d}{dx}{d}%
-\fancyqr@goo@sett{#4}{#3}\fancyqr@goo@quarter{dx}{d}{r}{d}{r}{ry}%
-\else
-\ifx\fancyqr@goo@built\fancyqr@goo@drip\else\fancyqr@goo@mk\fi
-\edef\fancyqr@goo@k{\fpeval{trunc(\fancyqr@goo@pool*rand())}}%
-\expandafter\let\expandafter\fancyqr@goo@xa\csname fancyqr@goo@a\fancyqr@goo@k\endcsname
-\expandafter\let\expandafter\fancyqr@goo@xe\csname fancyqr@goo@e\fancyqr@goo@k\endcsname
-\fancyqr@goo@sett{#2}{#4}\fancyqr@goo@quarter{l}{ly}{l}{yb}{xa}{yb}%
-\csname fancyqr@goo@p\fancyqr@goo@k\endcsname
-\fancyqr@goo@sett{#4}{#3}\fancyqr@goo@quarter{xe}{yb}{r}{yb}{r}{ry}%
-\fi
-\closepath\fillpath
-}%
-\def\fancyqr@goo@np#1#2#3#4{\newpattern#1#2#3#4{\fancyqr@goo@tile#1#2#3#4}}%
-\fancyqr@goo@np0000\fancyqr@goo@np1000\fancyqr@goo@np0001\fancyqr@goo@np0100\fancyqr@goo@np0010\fancyqr@goo@np1100%
-\fancyqr@goo@np1010\fancyqr@goo@np0101\fancyqr@goo@np0011\fancyqr@goo@np1001\fancyqr@goo@np0110\fancyqr@goo@np1111%
-\fancyqr@goo@np0111\fancyqr@goo@np1011\fancyqr@goo@np1101\fancyqr@goo@np1110%
-\FancyQrStyleSet{finder=inherit}%
+   \roundjoin\roundcap
+   \fancyqr@int\fancyqr@goo@u{65536\ifnum#1=\@ne+\fancyqr@goo@s@bleed+\fancyqr@goo@jt
+      \else-\fancyqr@goo@sh@{jitter}/2-\fancyqr@goo@sh@{drip}*2/5\fi}%
+   \fancyqr@int\fancyqr@goo@r{65536\ifnum#3=\@ne+\fancyqr@goo@s@bleed+\fancyqr@goo@jt\else-\fancyqr@goo@sh@{jitter}/2\fi}%
+   \fancyqr@int\fancyqr@goo@l{\ifnum#2=\@ne-\fancyqr@goo@s@bleed+\fancyqr@goo@jt\else\fancyqr@goo@sh@{jitter}/2\fi}%
+   \fancyqr@int\fancyqr@goo@ry{32768+\fancyqr@goo@jt/2-\fancyqr@goo@sh@{drip}*3/10}%
+   \fancyqr@int\fancyqr@goo@ly{32768+\fancyqr@goo@jt/2-\fancyqr@goo@sh@{drip}*3/10}%
+   \fancyqr@int\fancyqr@goo@ux{32768+\fancyqr@goo@jt/2}%
+   \moveto(\fancyqr@pt\fancyqr@goo@r,\fancyqr@pt\fancyqr@goo@ry)%
+   \fancyqr@goo@sett{#3}{#1}\fancyqr@goo@quarter{r}{ry}{r}{u}{ux}{u}%
+   \fancyqr@goo@sett{#1}{#2}\fancyqr@goo@quarter{ux}{u}{l}{u}{l}{ly}%
+   \ifnum#4=\@ne
+      \fancyqr@int\fancyqr@goo@d{-\fancyqr@goo@s@bleed-\fancyqr@goo@sh@{drip}+\fancyqr@goo@jt}%
+      \fancyqr@int\fancyqr@goo@dx{32768+\fancyqr@goo@jt/2}%
+      \fancyqr@goo@sett{#2}{#4}\fancyqr@goo@quarter{l}{ly}{l}{d}{dx}{d}%
+      \fancyqr@goo@sett{#4}{#3}\fancyqr@goo@quarter{dx}{d}{r}{d}{r}{ry}%
+   \else
+      \ifx\fancyqr@goo@built\fancyqr@goo@drip\else\fancyqr@goo@mk\fi
+      \fancyqr@int\fancyqr@goo@k{\fancyqr@dr@rand\fancyqr@goo@pool}%
+      \def\fancyqr@goo@yb{-655}%
+      \expandafter\let\expandafter\fancyqr@goo@xa\csname fancyqr@goo@a\fancyqr@goo@k\endcsname
+      \expandafter\let\expandafter\fancyqr@goo@xe\csname fancyqr@goo@e\fancyqr@goo@k\endcsname
+      \fancyqr@goo@sett{#2}{#4}\fancyqr@goo@quarter{l}{ly}{l}{yb}{xa}{yb}%
+      \csname fancyqr@goo@p\fancyqr@goo@k\endcsname
+      \fancyqr@goo@sett{#4}{#3}\fancyqr@goo@quarter{xe}{yb}{r}{yb}{r}{ry}%
+   \fi
+   \closepath\fillpath}%
+\FancyQrSidePatterns\fancyqr@goo@tile
