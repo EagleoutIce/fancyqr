@@ -209,10 +209,10 @@ target_list.scan = {
 }
 
 -- the web page, see web/; none of it goes to CTAN
-for name, script in pairs({site = "build.sh", serve = "serve.sh"}) do
+for name, desc in pairs({site = "Builds the web page into build/site", serve = "Builds and shows the web page locally"}) do
     target_list[name] = {
-        desc = name == "site" and "Builds the web page into build/site" or "Builds and shows the web page locally",
-        func = function() return succeeds("bash web/" .. script) and 0 or 1 end
+        desc = desc,
+        func = function() return succeeds("bash web/build.sh" .. (name == "serve" and " serve" or "")) and 0 or 1 end
     }
 end
 
