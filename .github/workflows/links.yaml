@@ -32,11 +32,14 @@ jobs:
           # links, which would otherwise trip unauthenticated rate limits
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          # skips local addresses; a busy or broken server (429, 5xx) is not a dead link
           args: >-
             --no-progress
             --max-retries 3
             --retry-wait-time 10
-            --accept 200,206,429
+            --timeout 30
+            --accept '200..=299,429,500..=599'
+            --exclude-loopback
             --exclude 'releases/tag/v'
             '*.md'
             '*.tex'
