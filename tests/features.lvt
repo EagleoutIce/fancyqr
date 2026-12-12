@@ -22,6 +22,10 @@
 % like \TestValue, but the expected value is expanded first
 \def\TestValueE#1#2#3{\edef\@tempb{{#1}{#2}}\expandafter\TestValue\@tempb{#3}}
 \def\Trace#1{\edef#1{\detokenize\expandafter{\fancyqrtest@trace}}}
+% the counts are those of the figures up to v2.5, whose places did not depend on the seed
+\@for\x:=beanie,brew,reindeer,gingerbread,bell,penguin,mitten,windmill,chest,shield\do{%
+  \expandafter\def\csname fancyqr@\x @chance\endcsname{0}}
+\let\TestSeedMix\fancyqr@seed@mix \let\fancyqr@seed@mix\@gobble
 \begin{document}
 \START
 \section*{Features}
@@ -29,7 +33,6 @@
 \FancyQrLoad{default}
 \fancyqrtest@run{\FQ{abc}}\Trace\Plain
 
-% --- colors ------------------------------------------------------------------
 % tiles: every core module in the core color, every ring module in the finder color
 \TestColorUse{core-color-tiles}{orange}{33}{\FQ[finder core color=orange]{abc}}
 \TestColorUse{finder-color-tiles}{teal}{168}{\FQ[finder color=teal,finder core color=orange]{abc}}
@@ -64,7 +67,6 @@
 \FancyQrLoad{castle}\TestValue{style-background}{green!60!yellow!14!white}{\fancyqr@background}
 \FancyQrLoad{default}\TestValue{style-background-undone}{}{\fancyqr@background}
 
-% --- alignment ---------------------------------------------------------------
 \fancyqrtest@run{\FQ[alignment=hide]{abc}}\Trace\HideA
 \fancyqrtest@run{\FQ[alignment=hide]{abc}}\Trace\HideB
 \TestValue{hide-is-reproducible}{same}{\ifx\HideA\HideB same\else different\fi}
@@ -78,7 +80,6 @@
 \fancyqrtest@run{\FQ[alignment=inherit]{abc}}\Trace\Inherit
 \TestValue{inherit-without-shapes-is-plain}{same}{\ifx\Plain\Inherit same\else different\fi}
 
-% --- merging into the rings --------------------------------------------------
 \fancyqrtest@run{\FQ[finder=rounded]{abc}}%
 \TestValue{merge-leaves-no-markers}{none}{%
   \ifcsname fancyqr@skip@1@4\endcsname left\else
@@ -95,7 +96,6 @@
 \Margins{rounded}{.15}\TestValue{merge-rounded-tight}{1/1/}{\Got}
 \Margins{circle}{.5}\TestValue{merge-circle}{2/3/}{\Got}
 
-% --- hidden center -----------------------------------------------------------
 % the center alignment pattern of version 7 lies in the hole, so it is not drawn,
 % and the hole must not damage the matrix the patterns take apart
 \fancyqrtest@run{\FancyQrDoNotPrintSquare33\FQ[finder=circle]{abc}\FancyQrDoNotPrintSquare00}%
@@ -103,13 +103,11 @@
 \fancyqrtest@run{\FQ{abc}}\Trace\After
 \TestValue{hole-restores-matrix}{same}{\ifx\Plain\After same\else different\fi}
 
-% --- pumpkin -----------------------------------------------------------------
 % per pattern: one ring, three lobes and a stem (closed), two grooves (stroked)
 \fancyqrtest@run{\FQ[finder=square,finder core=pumpkin]{abc}}%
 \TestValue{pumpkin-closed-paths}{45}{\fancyqrtest@n{Z}}
 \TestValue{pumpkin-strokes}{27}{\fancyqrtest@n{S}}
 
-% --- styles ------------------------------------------------------------------
 \fancyqrset{r color=green}
 \FancyQrLoad{halloween}
 \TestValue{halloween-finder}{rounded/halloween}{\fancyqr@finder@style/\fancyqr@finder@core}
@@ -319,7 +317,6 @@
 \def\fancyqr@spider@chance{.17}\def\fancyqr@cross@chance{.15}\def\fancyqr@candy@chance{.3}\def\fancyqr@bone@chance{.5}\def\fancyqr@broom@chance{.2}\def\fancyqr@web@chance{.4}\def\fancyqr@bigweb@chance{.008}\def\fancyqr@thread@chance{.08}
 \FancyQrLoadDefault
 
-% --- figures -----------------------------------------------------------------
 % four figures on the default tiles; the salts follow the order of declaration,
 % the bigger figures are placed first; every count was checked against the
 % matrix by a separate script that places them by the documented rules (and
@@ -416,7 +413,6 @@
 \TestValue{christmas-cores-vary}{true}{\XVary}
 \FancyQrLoadDefault
 
-% --- loading in a paragraph ---------------------------------------------------
 % loading a style in running text adds no space
 \setbox0\hbox{ab}\edef\Ref{\the\wd0}
 \def\NoSpace#1{\setbox0\hbox{a\FancyQrLoad{#1}b}\FancyQrLoadDefault
@@ -425,7 +421,6 @@
 \NoSpace{glitch}\NoSpace{glows}\NoSpace{goo}\NoSpace{halloween}\NoSpace{snow}
 \NoSpace{castle}\NoSpace{christmas}
 
-% --- castle ------------------------------------------------------------------
 % the green grass is the background: an empty or a white one removes it
 \FancyQrLoad{castle}
 \TestColorUse{castle-background}{green!60!yellow!14!white}{1}{\FQ{abc}}
@@ -441,13 +436,25 @@
 % a rounded hole hides the modules of a rounded rectangle
 \TestRuns{hole-rounded}{{\FancyQrDoNotPrintSquare{3}{3}\FancyQrDoNotPrintRadius{.6}\fancyqr[level=H,color=black]{abc}}}
 
-% --- first run ---------------------------------------------------------------
 % codes computed here for the first time: the alignment patterns are styled,
 % and a smaller code does not inherit those of the larger one before it
 \TestCounts{first-run-version-7}{P=818 M=827 L=5248 A+=1056 A-=388 C=0 F=818 S=9 Z=18 O=0 o=0}{\fancyqr[size=3cm,tight,version=7,color=black,finder=rounded]{first run}}
 \fancyqrtest@run{\fancyqr[size=3cm,tight,version=1,color=black,finder=rounded]{small}}%
 \TestValue{first-run-version-1}{3}{\fancyqrtest@n{S}}
 
+% the seed moves figures, without it they stay
+\FancyQrLoad{castle}
+\fancyqrtest@run{\FQ[seed=4]{abc}}\Trace\One
+\let\fancyqr@seed@mix\TestSeedMix
+\fancyqrtest@run{\FQ[seed=4]{abc}}\Trace\Two
+\fancyqrtest@run{\FQ[seed=5]{abc}}\Trace\Three
+\TestValue{seed-moves-figures}{1}{\ifx\Two\Three0\else1\fi}
+\TestValue{seed-differs-from-place}{1}{\ifx\One\Two0\else1\fi}
+% a name stands for its variants as well
+\makeatletter\def\Found{}
+\def\TestIn#1#2{\fancyqr@fig@in{#1}{#2}\ifin@\edef\Found{\Found1}\else\edef\Found{\Found0}\fi}
+\TestIn{fence/H}{fence}\TestIn{fence}{hat,fence}\TestIn{fences}{fence}\TestIn{fence/H}{fe*}
+\TestValueE{name-matches-variants}{1101}{\Found}
 \TestSummary
 \END
 \end{document}

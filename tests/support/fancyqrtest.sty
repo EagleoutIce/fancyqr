@@ -47,7 +47,6 @@
     \global\csname fancyqrtest@n@\fancyqrtest@op\endcsname=0\relax}%
 }
 
-% Instrumentation ----------------------------------------------------------
 % Every primitive keeps its original meaning under a private name and is
 % redefined with the *same* argument signature, so the picture is still drawn.
 \let\fancyqrtest@orig@moveto\moveto
@@ -94,7 +93,6 @@
 \let\fancyqrtest@orig@put\put
 \def\put(#1,#2)#3{\fancyqrtest@recP\fancyqrtest@orig@put(#1,#2){#3}}
 
-% Reporting ----------------------------------------------------------------
 \def\fancyqrtest@verdict#1{\texttt{\footnotesize[#1]}}
 \def\fancyqrtest@name#1{\textsf{\footnotesize#1}}
 \def\fancyqrtest@show#1{\texttt{\footnotesize#1}}
@@ -134,7 +132,6 @@
 \def\fancyqrtest@run#1{\fancyqrtest@reset\setbox\fancyqrtest@box\box\voidb@x\setbox\fancyqrtest@box\hbox{#1}}
 \def\fancyqrtest@runc#1{\global\fancyqrtest@strfalse\fancyqrtest@run{#1}\global\fancyqrtest@strtrue}
 
-% Test commands ------------------------------------------------------------
 % #1 name, #2 expected trace, #3 code
 \newcommand*\TestTrace[3]{%
   \fancyqrtest@run{#3}%

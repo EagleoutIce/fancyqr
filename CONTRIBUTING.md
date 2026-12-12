@@ -11,7 +11,7 @@ If you have any questions, just send me a mail at: <florian.sihler@uni-ulm.de>.
 
 ## Web page
 
-`web/` holds the page that configures codes. `l3build serve` builds it and shows it at <http://127.0.0.1:8000/fancyqr/>, `l3build site` only builds it into `build/site`. The CI tests and builds it on every run and deploys it, with the manual, from `main` to GitHub Pages (source "GitHub Actions"). The branch `gh-pages` only holds the files that the README links. None of it is part of the CTAN package.
+`web/` holds the page that configures codes. `l3build serve` builds it and shows it, compiling with the local pdflatex, at <http://127.0.0.1:8000/fancyqr/>, `l3build site` only builds it into `build/site`. Published, it compiles with the free service latex.ytotech.com, which allows 6 compiles a minute. The CI tests and builds it on every run and deploys it, with the manual, from `main` to GitHub Pages (source "GitHub Actions"). The branch `gh-pages` only holds the files that the README links. None of it is part of the CTAN package.
 
 ## Releasing
 

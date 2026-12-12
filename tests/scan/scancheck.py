@@ -17,8 +17,8 @@ from pathlib import Path
 import zxingcpp
 from PIL import Image
 
-STYLES = ["default", "rounded", "flat", "frame", "dots", "blobs", "glitch", "goo",
-          "glows", "halloween", "snow", "castle", "christmas"]
+STYLES = ["default"] + sorted(p.name[len("fancyqr-style-"):-len(".code")]
+                              for p in Path(__file__).parents[2].glob("fancyqr-style-*.code"))
 WORDS = ["fancy", "qr", "code", "castle", "ghost", "snow", "tree", "ulm", "tex", "ctan",
          "hello", "world", "pumpkin", "knight", "star", "river", "bench", "sledge"]
 REPO = Path(__file__).resolve().parents[2]

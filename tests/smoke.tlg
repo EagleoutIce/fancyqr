@@ -65,7 +65,7 @@ Don't change this file in any respect.
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-goo (P=230 M=230 L=21 A+=0 A-=0 C=1640 F=230 S=0 Z=230 O=0 o=0)
+[PASS] qr-goo (P=230 M=230 L=18 A+=0 A-=0 C=1599 F=230 S=0 Z=230 O=0 o=0)
 (fancyqr-style-halloween.code
 \fancyqr@hw@a=\count...
 \fancyqr@hw@b=\count...
@@ -75,8 +75,8 @@ Don't change this file in any respect.
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
 \fancyqr@hw@WB@2/2.83171pt=\box...
-\fancyqr@hw@WB@1/2.83171pt=\box...
-[PASS] qr-halloween (P=170 M=290 L=786 A+=170 A-=42 C=411 F=193 S=41 Z=114 O=0 o=0)
+\fancyqr@hw@WB@0/2.83171pt=\box...
+[PASS] qr-halloween (P=169 M=252 L=733 A+=164 A-=34 C=416 F=185 S=25 Z=108 O=0 o=0)
 (fancyqr-style-snow.code
 \fancyqr@snow@c=\count...
 \fancyqr@snow@k=\count...
@@ -84,7 +84,7 @@ Don't change this file in any respect.
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-snow (P=272 M=393 L=1090 A+=334 A-=176 C=238 F=216 S=91 Z=61 O=0 o=0)
+[PASS] qr-snow (P=278 M=394 L=961 A+=322 A-=144 C=301 F=215 S=88 Z=83 O=0 o=0)
 (fancyqr-style-castle.code
 \fancyqr@cs@ta=\count...
 \fancyqr@cs@tb=\count...
@@ -105,20 +105,29 @@ Don't change this file in any respect.
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-castle (P=346 M=85 L=199 A+=4 A-=0 C=44 F=1370 S=14 Z=68 O=0 o=0)
+[PASS] qr-castle (P=344 M=85 L=186 A+=4 A-=0 C=49 F=1344 S=17 Z=62 O=0 o=0)
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-castle-colors (P=346 M=85 L=199 A+=4 A-=0 C=44 F=1370 S=14 Z=68 O=0 o=0)
+[PASS] qr-castle-colors (P=344 M=85 L=186 A+=4 A-=0 C=49 F=1344 S=17 Z=62 O=0 o=0)
 (fancyqr-style-christmas.code (fancyqr-style-snow.code)) 
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-christmas (P=325 M=836 L=1278 A+=235 A-=32 C=536 F=325 S=83 Z=264 O=0 o=0)
-[2] 
+[PASS] qr-christmas (P=321 M=721 L=1155 A+=159 A-=37 C=570 F=253 S=61 Z=258 O=0 o=0)
+[2] (fancyqr-style-easter.code) 
+<QR code requested for "abc" in version 0-M.>
+<Error-correction level increased from M to H at no cost.>
+<Copying the QR code for "abc" in version 1-H as previously calculated.>
+[PASS] qr-easter (P=209 M=497 L=736 A+=123 A-=39 C=1284 F=246 S=22 Z=371 O=0 o=0)
+(fancyqr-style-castle.code) (fancyqr-style-easter.code) 
+<QR code requested for "abc" in version 0-M.>
+<Error-correction level increased from M to H at no cost.>
+<Copying the QR code for "abc" in version 1-H as previously calculated.>
+[PASS] qr-castle-add (P=457 M=545 L=503 A+=4 A-=0 C=1456 F=1537 S=19 Z=520 O=0 o=0)
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
 [PASS] qr-pumpkin (P=134 M=149 L=853 A+=151 A-=64 C=42 F=143 S=9 Z=15 O=0 o=0)
-===== fancyqr tests: 19 passed, 0 failed =====
+===== fancyqr tests: 21 passed, 0 failed =====
 [3]

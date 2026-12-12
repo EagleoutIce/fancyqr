@@ -536,5 +536,18 @@ Don't change this file in any respect.
 <Writing QR code to aux file... done.>
 <Printing matrix... done.>
 [PASS] first-run-version-1
-===== fancyqr tests: 119 passed, 0 failed =====
+(fancyqr-style-castle.code) 
+<QR code requested for "abc" in version 7-M.>
+<Error-correction level increased from M to H at no cost.>
+<Copying the QR code for "abc" in version 7-H as previously calculated.>
+<QR code requested for "abc" in version 7-M.>
+<Error-correction level increased from M to H at no cost.>
+<Copying the QR code for "abc" in version 7-H as previously calculated.>
+<QR code requested for "abc" in version 7-M.>
+<Error-correction level increased from M to H at no cost.>
+<Copying the QR code for "abc" in version 7-H as previously calculated.>
+[PASS] seed-moves-figures
+[PASS] seed-differs-from-place
+[PASS] name-matches-variants
+===== fancyqr tests: 122 passed, 0 failed =====
 [6]
