@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { check, compile, errorLines, escapeText, latexSource, optionKeys, packageFiles, sentSource } from './tex.ts';
+import { check, compile, errorLines, escapeText, latexSource, optionKeys, packageFiles, pause, sentSource } from './tex.ts';
 import { pdfToSvg } from './svg.ts';
 
 test('special characters are escaped and cannot leave the argument', () => {
@@ -29,11 +29,11 @@ test('the service answers with a PDF or the error lines of the log', async (t) =
   assert.equal(errorLines(log), '! Undefined control sequence.\nl.4 \\undefinedcmd');
   let response = new Response('PDF', { status: 201 });
   t.mock.method(globalThis, 'fetch', async () => response);
-  assert.equal((await compile('', {}))?.length, 3);
+  assert.equal((await compile('', {}) as Uint8Array).length, 3);
   response = Response.json({ log_files: { 'main.log': log } }, { status: 400 });
   await assert.rejects(compile('', {}), /Undefined control sequence/);
-  response = new Response('', { status: 429 });
-  assert.equal(await compile('', {}), undefined);
+  response = Response.json({ quota: { retry_after: 3600 } }, { status: 429 });
+  assert.ok(await compile('', {}) as number > Date.now() + 3500000);
 });
 
 const pdf = (content: string) => new TextEncoder().encode([
@@ -75,4 +75,14 @@ test('an image is included, sized by its shape, and shown in the SVG', () => {
   assert.match(latexSource(o, { url: '', ratio: 2 }), /graphicx[^]*image=\{\\includegraphics\[width=0\.5cm\]\{image\.png\}\}/);
   assert.match(latexSource(o, { url: '', ratio: .5 }), /width=0\.25cm/);
   assert.match(pdfToSvg(pdf('q 2 0 0 2 0 0 cm /Im1 Do Q'), 'data:x'), /<image [^>]*href="data:x" transform="matrix\(4 0 0 4 2 16\)"/);
+});
+
+test('the page stays below the limit of the service', () => {
+  let saved: string | null = null;
+  const store = { getItem: () => saved, setItem: (_: string, value: string) => { saved = value; } };
+  for (let i = 0; i < 5; i++) assert.equal(pause(store, 1e6 + i), 0);
+  assert.equal(pause(store, 1e6 + 1000), 60000);
+  assert.equal(pause(store, 1e6 + 61001), 0);
+  saved = JSON.stringify({ until: 5e6 });
+  assert.equal(pause(store, 4e6), 1e6);
 });

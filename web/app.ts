@@ -1,4 +1,4 @@
-import { check, compile, latexSource, optionKeys, packageFiles, valuesOf, type Image, type Options } from './tex.ts';
+import { check, compile, latexSource, local, optionKeys, packageFiles, pause, valuesOf, type Image, type Options } from './tex.ts';
 import { pdfToSvg } from './svg.ts';
 
 declare const STYLES: string[]; // set by build.sh
@@ -17,7 +17,10 @@ let timer = 0;
 const texts = new Map<string, Promise<string>>();
 const results = new Map<string, Uint8Array<ArrayBuffer>>();
 
-const options = () => Object.fromEntries([...new FormData(form)].filter(([, value]) => typeof value === 'string')) as Options;
+const options = (): Options => ({
+  ...Object.fromEntries([...new FormData(form)].filter(([, value]) => typeof value === 'string')),
+  auto: field('auto').checked ? '' : 'off',
+});
 
 // the hash holds all fields but the image
 function saveState(o: Options) {
@@ -30,7 +33,7 @@ function loadState() {
     const input = field(name);
     if (!input || input.type === 'file') continue;
     const before = input.value;
-    if (input.type === 'checkbox') input.checked = true;
+    if (input.type === 'checkbox') input.checked = value !== 'off';
     else input.value = value;
     if (!input.value && value) input.value = before;
   }
@@ -42,7 +45,7 @@ const load = (name: string) => texts.get(name) ?? texts.set(name, fetch('tex/' +
   return (await response.text()).replace(/^[ \t]+/gm, '').replace(/^%.*\n/gm, '');
 })).get(name)!;
 
-function refresh() {
+function refresh(event?: Event) {
   for (const part of document.querySelectorAll<HTMLFieldSetElement>('[data-for]'))
     part.hidden = part.disabled = part.dataset.for === 'image' ? !image : part.dataset.for !== field('colors').value;
   const o = options();
@@ -50,7 +53,7 @@ function refresh() {
   saveState(o);
   suggest(o.more);
   clearTimeout(timer);
-  if (!o.manual) timer = window.setTimeout(run, 500);
+  if (!o.auto) timer = window.setTimeout(run, (event?.target as HTMLInputElement)?.matches?.('textarea, [type=number], [name=more]') ? 300 : 30);
 }
 
 // completes the option or the value after the last comma
@@ -79,31 +82,36 @@ function draw(source: HTMLImageElement | ImageBitmap, width: number, height: num
   return canvas;
 }
 
-// one compile at a time, then the newest state; a busy service is asked again after a while
+// one compile at a time, then the newest state, at the pace that the service allows
 async function run() {
   if (waiting !== undefined) { waiting = true; return; }
-  for (let pause = 2000; waiting !== false; ) {
+  do {
     waiting = false;
-    if (await update()) { pause = 2000; continue; }
-    await new Promise((resolve) => setTimeout(resolve, pause));
-    pause = Math.min(2 * pause, 20000);
-    waiting = true;
-  }
+    await update();
+  } while (waiting);
   waiting = undefined;
 }
 
-// false if the service is busy
 async function update() {
   const o = options(), source = latexSource(o, image), overlay = image;
   const invalid = form.querySelector<HTMLInputElement>('input:invalid');
   const { error, hint } = invalid ? { error: `${invalid.name}: ${invalid.validationMessage}` } : check(o, keys, STYLES, image);
   status.textContent = error ?? hint ?? '';
   stage.ariaBusy = String(!error);
-  if (error) return true;
+  if (error) return;
   try {
     const id = source + overlay?.url;
-    const pdf = results.get(id) ?? await compile(source, await packageFiles(o, STYLES, load), overlay);
-    if (!pdf) return false;
+    let pdf = results.get(id);
+    if (!pdf) {
+      const wait = pause(localStorage);
+      if (wait) return later(wait);
+      const answer = await compile(source, await packageFiles(o, STYLES, load), overlay);
+      if (typeof answer === 'number') {
+        localStorage.setItem('fancyqr', JSON.stringify({ until: answer }));
+        return later(answer - Date.now());
+      }
+      pdf = answer;
+    }
     results.set(id, pdf);
     offer('pdf', new Blob([pdf], { type: 'application/pdf' }));
     preview.src = offer('svg', new Blob([pdfToSvg(pdf, overlay?.url)], { type: 'image/svg+xml' }));
@@ -114,7 +122,13 @@ async function update() {
     status.textContent = (problem as Error).message;
   }
   stage.ariaBusy = 'false';
-  return true;
+}
+
+function later(wait: number) {
+  const time = new Date(Date.now() + wait).toLocaleTimeString([], { timeStyle: wait > 60000 ? 'short' : 'medium' });
+  status.textContent = `The free compile service is at its limit and continues at ${time}.`;
+  clearTimeout(timer);
+  timer = window.setTimeout(run, wait);
 }
 
 const random = (n: number) => Math.floor(Math.random() * n);
@@ -124,6 +138,7 @@ $('#styles').innerHTML += STYLES.map((name) =>
   `<label><input type="radio" name="style" value="${name}"><img src="thumbs/${name}.png" alt="">${name}</label>`).join('');
 field('style').value = 'default';
 loadState();
+$('small').hidden = local;
 form.addEventListener('input', refresh);
 form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
 $('#reseed').addEventListener('click', () => { field('seed').value = String(random(10000)); refresh(); });

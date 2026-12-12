@@ -35,10 +35,4 @@ command -v esbuild > /dev/null || esbuild=(npx -y esbuild@0.28)
 "${esbuild[@]}" web/app.ts --bundle --minify --log-level=warning --outfile=$site/app.js \
   --define:STYLES="[$(printf '"%s",' "${styles[@]}" | sed 's/,$//')]"
 
-if [[ ${1:-} == serve ]]; then
-  root=$(mktemp -d)
-  trap 'rm -rf "$root"' EXIT
-  ln -s "$PWD/$site" "$root/fancyqr"
-  echo "http://127.0.0.1:${2:-8000}/fancyqr/"
-  python3 -m http.server "${2:-8000}" --bind 127.0.0.1 --directory "$root"
-fi
+if [[ ${1:-} == serve ]]; then exec python3 web/serve.py "${2:-8000}"; fi

@@ -121,12 +121,23 @@ export async function packageFiles(o: Options, styles: string[], load: (name: st
 export const errorLines = (log: string) =>
   log.match(/^(!|\S+?:\d+: ).*(\n(?!l\.\d).*){0,2}(\nl\.\d.*)?/gm)?.slice(0, 5).join('\n') ?? log.slice(-800);
 
-// the PDF, or nothing if the service is busy
-export async function compile(source: string, files: Options, image?: Image): Promise<Uint8Array<ArrayBuffer> | undefined> {
+// serve.py compiles on this computer; the service allows 6 compiles a minute and bans for an hour beyond that
+export const local = /^(127\.0\.0\.1|localhost)$/.test(globalThis.location?.hostname);
+export function pause(store: Pick<Storage, 'getItem' | 'setItem'>, now = Date.now()): number {
+  if (local) return 0;
+  const { until = 0, runs = [] } = JSON.parse(store.getItem('fancyqr') ?? '{}') as { until?: number; runs?: number[] };
+  const recent = runs.filter((time) => time > now - 61000);
+  const wait = Math.max(until - now, recent.length >= 5 ? recent[0] + 61000 - now : 0);
+  if (wait <= 0) store.setItem('fancyqr', JSON.stringify({ until, runs: [...recent, now] }));
+  return Math.max(wait, 0);
+}
+
+// the PDF, or the time of the next try if the service is busy
+export async function compile(source: string, files: Options, image?: Image): Promise<Uint8Array<ArrayBuffer> | number> {
   const resources: object[] = [{ main: true, content: sentSource(source) },
     ...Object.entries(files).map(([path, content]) => ({ path, content }))];
   if (image) resources.push({ path: 'image.png', file: image.url.split(',')[1] });
-  const response = await fetch('https://latex.ytotech.com/builds/sync', {
+  const response = await fetch(local ? 'compile' : 'https://latex.ytotech.com/builds/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ compiler: 'pdflatex', resources }),
@@ -134,7 +145,10 @@ export async function compile(source: string, files: Options, image?: Image): Pr
     referrerPolicy: 'no-referrer',
   }).catch(() => { throw new Error('The compile service could not be reached.'); });
   if (response.ok) return new Uint8Array(await response.arrayBuffer());
-  if (response.status === 429 || response.status === 503) return;
+  if (response.status === 429 || response.status === 503) {
+    const seconds = (await response.json().catch(() => null))?.quota?.retry_after ?? 60;
+    return Date.now() + 1000 * seconds;
+  }
   const logs = (await response.json().catch(() => null))?.log_files;
   throw new Error(logs ? 'LaTeX reported an error.\n\n' + errorLines(Object.values(logs).join('\n'))
     : `The compile service answered with status ${response.status}.`);

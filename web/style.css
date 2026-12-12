@@ -30,7 +30,7 @@ input:disabled, a:not([href]) { opacity: .4; }
 button { cursor: pointer; }
 button:hover, a[href][download]:hover { border-color: var(--link); }
 #compile { padding: .7rem; font-weight: 600; color: #fff; background: var(--wine); }
-form:not(:has([name=manual]:checked)) #compile { display: none; }
+form:has([name=auto]:checked) #compile { display: none; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: end; }
 .row > label { flex: 1 7rem; }
 .row[hidden] { display: none; }
