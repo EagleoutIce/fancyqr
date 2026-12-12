@@ -40,87 +40,112 @@
 % sp (65536 is a module), so \numexpr does the work; \int_rand:nn draws from the
 % same seeded generator as rand()
 \def\fancyqr@sl@r{\csname int_rand:nn\endcsname{0}{65535}}%
-\def\fancyqr@sl@set#1#2{\edef#1{\the\numexpr#2\relax}}%
-\def\fancyqr@sl@pt#1{\strip@pt\dimexpr\numexpr#1\relax sp\relax}%
 \def\fancyqr@slime#1#2{%
 \ifdim\fpeval{rand()}\p@<\fancyqr@slime@chance\p@
-   \fancyqr@sl@set\fancyqr@sl@lo{\ifnum#2=\@ne\dimexpr\fancyqr@rounding@factor\p@\relax\else0\fi}%
-   \fancyqr@sl@set\fancyqr@sl@hi{65536-\ifnum#1=\@ne\dimexpr\fancyqr@rounding@factor\p@\relax\else0\fi}%
+   \fancyqr@int\fancyqr@sl@lo{\ifnum#2=\@ne\dimexpr\fancyqr@rounding@factor\p@\relax\else0\fi}%
+   \fancyqr@int\fancyqr@sl@hi{65536-\ifnum#1=\@ne\dimexpr\fancyqr@rounding@factor\p@\relax\else0\fi}%
    % half width of the base, from narrow trickles to wide sheets; a round end
    % gets a centered one, wide and without a neck, so that it hangs on
    \ifnum\numexpr\fancyqr@sl@hi-\fancyqr@sl@lo<17039
-      \fancyqr@sl@set\fancyqr@sl@c{(\fancyqr@sl@lo+\fancyqr@sl@hi)/2}\def\fancyqr@sl@b{11000}%
+      \fancyqr@int\fancyqr@sl@c{(\fancyqr@sl@lo+\fancyqr@sl@hi)/2}\def\fancyqr@sl@b{11000}%
       \let\fancyqr@sl@round\@ne
       \edef\fancyqr@sl@ys{\number\dimexpr\fpeval{\fancyqr@rounding@factor-sqrt(max(0,\fancyqr@rounding@factor^2-(11000/65536)^2))}pt\relax}%
    \else\let\fancyqr@sl@round\z@
-      \fancyqr@sl@set\fancyqr@sl@b{7864+\fancyqr@sl@r*13107/65536}%
+      \fancyqr@int\fancyqr@sl@b{7864+\fancyqr@sl@r*13107/65536}%
       \ifnum\fancyqr@sl@b>\numexpr(\fancyqr@sl@hi-\fancyqr@sl@lo)/2\relax
-         \fancyqr@sl@set\fancyqr@sl@b{(\fancyqr@sl@hi-\fancyqr@sl@lo)/2}\fi
-      \fancyqr@sl@set\fancyqr@sl@c{\fancyqr@sl@lo+\fancyqr@sl@b
+         \fancyqr@int\fancyqr@sl@b{(\fancyqr@sl@hi-\fancyqr@sl@lo)/2}\fi
+      \fancyqr@int\fancyqr@sl@c{\fancyqr@sl@lo+\fancyqr@sl@b
          +(\fancyqr@sl@hi-\fancyqr@sl@lo-2*\fancyqr@sl@b)*\fancyqr@sl@r/65536}%
    \fi
-   \fancyqr@sl@set\fancyqr@sl@x{\fancyqr@sl@c-\fancyqr@sl@b}%
-   \fancyqr@sl@set\fancyqr@sl@X{\fancyqr@sl@c+\fancyqr@sl@b}%
+   \fancyqr@int\fancyqr@sl@x{\fancyqr@sl@c-\fancyqr@sl@b}%
+   \fancyqr@int\fancyqr@sl@X{\fancyqr@sl@c+\fancyqr@sl@b}%
    \ifnum\fancyqr@sl@round=\@ne\expandafter\fancyqr@sl@lift\else\expandafter\fancyqr@sl@body\fi\fi}%
 % on a round dot the drop starts on the circle, \fancyqr@sl@ys above the lower edge, and
 % is drawn from there: it leaves the circle in a fillet, a neck and a drop of .25 to .35
-\def\fancyqr@sl@lift{\put(0,\fancyqr@sl@pt\fancyqr@sl@ys){\fancyqr@sl@body}}%
+\def\fancyqr@sl@lift{\put(0,\fancyqr@pt\fancyqr@sl@ys){\fancyqr@sl@body}}%
 \def\fancyqr@sl@body{%
-   \moveto(\fancyqr@sl@pt\fancyqr@sl@x,.15)\lineto(\fancyqr@sl@pt\fancyqr@sl@x,0)%
+   \moveto(\fancyqr@pt\fancyqr@sl@x,.15)\lineto(\fancyqr@pt\fancyqr@sl@x,0)%
    \ifnum\numexpr\csname int_rand:nn\endcsname{0}{99}<22 \ifnum\fancyqr@sl@b>11141
       \@tempswatrue\else\@tempswafalse\fi\else\@tempswafalse\fi
    \if@tempswa
-      \fancyqr@sl@set\fancyqr@sl@p{\fancyqr@sl@c-1966}\fancyqr@sl@set\fancyqr@sl@q{\fancyqr@sl@c+1966}%
+      \fancyqr@int\fancyqr@sl@p{\fancyqr@sl@c-1966}\fancyqr@int\fancyqr@sl@q{\fancyqr@sl@c+1966}%
       \fancyqr@slime@tip\fancyqr@sl@x\fancyqr@sl@p{32768+\fancyqr@sl@r/2}%
       \fancyqr@slime@tip\fancyqr@sl@q\fancyqr@sl@X{32768+\fancyqr@sl@r/2}%
    \else
       \fancyqr@slime@tip\fancyqr@sl@x\fancyqr@sl@X{65536}%
    \fi
-   \lineto(\fancyqr@sl@pt\fancyqr@sl@X,.15)\closepath\fillpath}%
+   \lineto(\fancyqr@pt\fancyqr@sl@X,.15)\closepath\fillpath}%
 % a tip that leaves the edge at #1 and comes back at #2; #3 scales its length
 \def\fancyqr@slime@tip#1#2#3{%
-   \fancyqr@sl@set\fancyqr@sl@h{(#2-#1)/2}% half width
+   \fancyqr@int\fancyqr@sl@h{(#2-#1)/2}% half width
    % short drops end in a fat round tip, long ones in a thin one; the tip leans
-   \fancyqr@sl@set\fancyqr@sl@u{\fancyqr@sl@r}\fancyqr@sl@set\fancyqr@sl@u{\fancyqr@sl@u*(131072-\fancyqr@sl@u)/65536}%
-   \fancyqr@sl@set\fancyqr@sl@rr{11141-\fancyqr@sl@u*6554/65536+\fancyqr@sl@r*1966/65536}%
-   \ifnum\fancyqr@sl@rr>\numexpr\fancyqr@sl@h*9/10\relax\fancyqr@sl@set\fancyqr@sl@rr{\fancyqr@sl@h*9/10}\fi
-   \fancyqr@sl@set\fancyqr@sl@l{(#3)*(6554+(\dimexpr\fancyqr@slime@length\p@\relax-6554)*\fancyqr@sl@u/65536)/65536
+   \fancyqr@int\fancyqr@sl@u{\fancyqr@sl@r}\fancyqr@int\fancyqr@sl@u{\fancyqr@sl@u*(131072-\fancyqr@sl@u)/65536}%
+   \fancyqr@int\fancyqr@sl@rr{11141-\fancyqr@sl@u*6554/65536+\fancyqr@sl@r*1966/65536}%
+   \ifnum\fancyqr@sl@rr>\numexpr\fancyqr@sl@h*9/10\relax\fancyqr@int\fancyqr@sl@rr{\fancyqr@sl@h*9/10}\fi
+   \fancyqr@int\fancyqr@sl@l{(#3)*(6554+(\dimexpr\fancyqr@slime@length\p@\relax-6554)*\fancyqr@sl@u/65536)/65536
       -\fancyqr@sl@rr}%
-   \ifnum\fancyqr@sl@l<\numexpr\fancyqr@sl@rr*3/5\relax\fancyqr@sl@set\fancyqr@sl@l{\fancyqr@sl@rr*3/5}\fi
-   \fancyqr@sl@set\fancyqr@sl@m{(#1+#2)/2+(\fancyqr@sl@r-32768)*(\fancyqr@sl@h-\fancyqr@sl@rr)/65536}%
+   \ifnum\fancyqr@sl@l<\numexpr\fancyqr@sl@rr*3/5\relax\fancyqr@int\fancyqr@sl@l{\fancyqr@sl@rr*3/5}\fi
+   \fancyqr@int\fancyqr@sl@m{(#1+#2)/2+(\fancyqr@sl@r-32768)*(\fancyqr@sl@h-\fancyqr@sl@rr)/65536}%
    % the flanks flare from the edge into a neck of half width w at depth n,
    % which swells into the tip (a neck as wide as the tip makes a blob); the
    % base sags by v before it narrows
-   \fancyqr@sl@set\fancyqr@sl@w{\fancyqr@sl@rr*(29491+\fancyqr@sl@r/2)/65536}%
-   \ifnum\fancyqr@sl@round=\@ne\fancyqr@sl@set\fancyqr@sl@w{\fancyqr@sl@rr*(39000+\fancyqr@sl@r*8000/65536)/65536}%
-      \fancyqr@sl@set\fancyqr@sl@l{19000+\fancyqr@sl@r*6554/65536-\fancyqr@sl@rr}\fi
-   \fancyqr@sl@set\fancyqr@sl@n{\fancyqr@sl@l*(19661+\fancyqr@sl@r*19661/65536)/65536}%
-   \fancyqr@sl@set\fancyqr@sl@v{\fancyqr@sl@r}\fancyqr@sl@set\fancyqr@sl@v{\fancyqr@sl@v*\fancyqr@sl@v/65536}%
-   \ifnum\fancyqr@sl@round=\@ne\fancyqr@sl@set\fancyqr@sl@v{3000}\fi
+   \fancyqr@int\fancyqr@sl@w{\fancyqr@sl@rr*(29491+\fancyqr@sl@r/2)/65536}%
+   \ifnum\fancyqr@sl@round=\@ne\fancyqr@int\fancyqr@sl@w{\fancyqr@sl@rr*(39000+\fancyqr@sl@r*8000/65536)/65536}%
+      \fancyqr@int\fancyqr@sl@l{19000+\fancyqr@sl@r*6554/65536-\fancyqr@sl@rr}\fi
+   \fancyqr@int\fancyqr@sl@n{\fancyqr@sl@l*(19661+\fancyqr@sl@r*19661/65536)/65536}%
+   \fancyqr@int\fancyqr@sl@v{\fancyqr@sl@r}\fancyqr@int\fancyqr@sl@v{\fancyqr@sl@v*\fancyqr@sl@v/65536}%
+   \ifnum\fancyqr@sl@round=\@ne\fancyqr@int\fancyqr@sl@v{3000}\fi
    \fancyqr@slime@flank#1{-1}%
-   \curveto(\fancyqr@sl@pt{\fancyqr@sl@m-\fancyqr@sl@w},\fancyqr@sl@pt{-\fancyqr@sl@n-\fancyqr@sl@k})%
-      (\fancyqr@sl@pt{\fancyqr@sl@m-\fancyqr@sl@rr},\fancyqr@sl@pt{-\fancyqr@sl@l+\fancyqr@sl@rr*11/20})%
-      (\fancyqr@sl@pt{\fancyqr@sl@m-\fancyqr@sl@rr},\fancyqr@sl@pt{-\fancyqr@sl@l})%
-   \circlearc{\fancyqr@sl@pt\fancyqr@sl@m}{\fancyqr@sl@pt{-\fancyqr@sl@l}}{\fancyqr@sl@pt\fancyqr@sl@rr}{180}{360}%
-   \curveto(\fancyqr@sl@pt{\fancyqr@sl@m+\fancyqr@sl@rr},\fancyqr@sl@pt{-\fancyqr@sl@l+\fancyqr@sl@rr*11/20})%
-      (\fancyqr@sl@pt{\fancyqr@sl@m+\fancyqr@sl@w},\fancyqr@sl@pt{-\fancyqr@sl@n-\fancyqr@sl@k})%
-      (\fancyqr@sl@pt{\fancyqr@sl@m+\fancyqr@sl@w},\fancyqr@sl@pt{-\fancyqr@sl@n})%
+   \curveto(\fancyqr@pt{\fancyqr@sl@m-\fancyqr@sl@w},\fancyqr@pt{-\fancyqr@sl@n-\fancyqr@sl@k})%
+      (\fancyqr@pt{\fancyqr@sl@m-\fancyqr@sl@rr},\fancyqr@pt{-\fancyqr@sl@l+\fancyqr@sl@rr*11/20})%
+      (\fancyqr@pt{\fancyqr@sl@m-\fancyqr@sl@rr},\fancyqr@pt{-\fancyqr@sl@l})%
+   \circlearc{\fancyqr@pt\fancyqr@sl@m}{\fancyqr@pt{-\fancyqr@sl@l}}{\fancyqr@pt\fancyqr@sl@rr}{180}{360}%
+   \curveto(\fancyqr@pt{\fancyqr@sl@m+\fancyqr@sl@rr},\fancyqr@pt{-\fancyqr@sl@l+\fancyqr@sl@rr*11/20})%
+      (\fancyqr@pt{\fancyqr@sl@m+\fancyqr@sl@w},\fancyqr@pt{-\fancyqr@sl@n-\fancyqr@sl@k})%
+      (\fancyqr@pt{\fancyqr@sl@m+\fancyqr@sl@w},\fancyqr@pt{-\fancyqr@sl@n})%
    \fancyqr@slime@flank#2{1}}%
 % the part of a flank between the edge point #1 and the neck, #2 is -1 on the
 % left (drawn down) and 1 on the right (drawn up)
 \def\fancyqr@slime@flank#1#2{%
-   \fancyqr@sl@set\fancyqr@sl@k{(\fancyqr@sl@l-\fancyqr@sl@n)*9/20}%
-   \edef\@tempa{(\fancyqr@sl@pt{#1+(65536-\fancyqr@sl@v)*(\fancyqr@sl@m+#2*\fancyqr@sl@w-#1)/163840},
-      \fancyqr@sl@pt{-\fancyqr@sl@v*\fancyqr@sl@n/65536})%
-      (\fancyqr@sl@pt{\fancyqr@sl@m+#2*\fancyqr@sl@w},\fancyqr@sl@pt{-\fancyqr@sl@n*2/5})}%
+   \fancyqr@int\fancyqr@sl@k{(\fancyqr@sl@l-\fancyqr@sl@n)*9/20}%
+   \edef\@tempa{(\fancyqr@pt{#1+(65536-\fancyqr@sl@v)*(\fancyqr@sl@m+#2*\fancyqr@sl@w-#1)/163840},
+      \fancyqr@pt{-\fancyqr@sl@v*\fancyqr@sl@n/65536})%
+      (\fancyqr@pt{\fancyqr@sl@m+#2*\fancyqr@sl@w},\fancyqr@pt{-\fancyqr@sl@n*2/5})}%
    \ifnum#2<\z@
-      \expandafter\curveto\@tempa(\fancyqr@sl@pt{\fancyqr@sl@m-\fancyqr@sl@w},\fancyqr@sl@pt{-\fancyqr@sl@n})%
+      \expandafter\curveto\@tempa(\fancyqr@pt{\fancyqr@sl@m-\fancyqr@sl@w},\fancyqr@pt{-\fancyqr@sl@n})%
    \else
-      \expandafter\fancyqr@slime@up\@tempa(\fancyqr@sl@pt{#1},0)%
+      \expandafter\fancyqr@slime@up\@tempa(\fancyqr@pt{#1},0)%
    \fi}%
 \def\fancyqr@slime@up(#1)(#2){\curveto(#2)(#1)}%
 % every object is a figure of its own (see \FancyQrFigureGallery); the chances
 % are shares of the tunables, so that the counts per code stay about the same
+% a sitting cat, a cauldron on a fire and a raven, with \fancyqr@brew@chance
+\@ifundefined{fancyqr@brew@chance}{\def\fancyqr@brew@chance{.3}}{}%
+\FancyQrSince{2.6}%
+\fancyqr@dr@fig{hw}{cauldron}{\fancyqr@brew@chance}{xxx/xxx}1{}{%
+   \KK{.!25!black}\T{.17}\R\M(.62,-.5)\L(.42,-.9)\M(2.38,-.5)\L(2.58,-.9)\S
+   \KK{.!30!orange!90!black}\M(1.1,-.94)\C(.72,-.94)(.72,-.72)(.94,-.5)\C(.98,-.62)(1.04,-.68)(1.14,-.7)\C(1.14,-.6)(1.2,-.5)(1.3,-.42)\L(1.7,-.42)
+   \C(1.8,-.5)(1.86,-.6)(1.86,-.7)\C(1.96,-.68)(2.02,-.62)(2.06,-.5)\C(2.28,-.72)(2.28,-.94)(1.9,-.94)\Z\F
+   \KK{yellow!70!orange}\M(1.3,-.94)\C(1.1,-.94)(1.18,-.8)(1.26,-.72)\C(1.3,-.78)(1.36,-.78)(1.4,-.78)\C(1.4,-.72)(1.44,-.68)(1.5,-.64)
+   \C(1.56,-.68)(1.6,-.72)(1.6,-.78)\C(1.64,-.78)(1.7,-.78)(1.74,-.72)\C(1.82,-.8)(1.9,-.94)(1.7,-.94)\Z\F
+   \KK{.!30!green!58!black}\E(1.5,.36){1.24}{.26}\F\O(.8,.68){.17}\O(1.3,.76){.22}\O(1.86,.72){.2}\O(2.26,.58){.12}\F
+   \KK{.!30!black}\M(.24,.32)\C(.3,.16)(2.7,.16)(2.76,.32)\C(2.96,-.1)(2.9,-.6)(1.5,-.62)\C(.1,-.6)(.04,-.1)(.24,.32)\Z\F
+   \KK{.!62!black}\T{.12}\R\M(.2,.34)\C(.4,.14)(2.6,.14)(2.8,.34)\S
+   \KK{.!30!green!58!black}\M(.7,.22)\C(.66,-.05)(.72,-.1)(.78,-.12)\C(.86,-.1)(.88,0)(.88,.2)\Z\M(1.9,.18)\C(1.88,-.1)(1.92,-.3)(2,-.32)\C(2.1,-.3)(2.12,-.1)(2.1,.2)\Z\F}%
+\fancyqr@dr@fig{hw}{cat}{\fancyqr@brew@chance}{xx/xx/xx}2{\ifodd\fancyqr@dr@v\space\fancyqr@dr@mirror2\fi}{%
+   \KK{.!32!black}\M(.24,.1)\L(.22,.95)\C(.4,.86)(.52,.74)(.6,.62)\L(1,.62)\C(1.08,.74)(1.2,.86)(1.38,.95)\L(1.36,.1)\Z\F
+   \E(.8,.2){.68}{.54}\F\E(.94,-1.12){.8}{.84}\F\B(.36,-.6)(1.36,.1)\F\E(.56,-1.82){.34}{.14}\E(1.16,-1.82){.36}{.14}\F
+   \T{.2}\R\M(1.5,-1.72)\C(1.9,-1.7)(1.96,-1.2)(1.78,-.86)\C(1.68,-.64)(1.76,-.5)(1.86,-.42)\S
+   \KK{yellow!75!orange}\E(.54,.26){.15}{.12}\E(1.06,.26){.15}{.12}\F\KK{.!15!black}\E(.54,.26){.04}{.11}\E(1.06,.26){.04}{.11}\F
+   \KK{.!45!white}\M(.74,.04)\L(.86,.04)\L(.8,-.04)\Z\F\T{.03}\M(.6,-.02)\L(.2,.04)\M(.6,-.08)\L(.22,-.14)\M(1,-.02)\L(1.4,.04)\M(1,-.08)\L(1.38,-.14)\S
+   \KK{.!40!orange!80!black}\T{.12}\M(.34,-.4)\C(.6,-.54)(1.1,-.54)(1.34,-.4)\S\KK{yellow!75!orange}\O(.84,-.56){.1}\F}%
+\fancyqr@dr@fig{hw}{raven}{\fancyqr@brew@chance*.5}{xx/xx}2{\ifodd\fancyqr@dr@v\space\fancyqr@dr@mirror2\fi}{%
+   \KK{.!40!black}\T{.06}\R\M(.96,-.6)\L(.92,-.92)\M(.8,-.95)\L(1.06,-.95)\M(1.24,-.6)\L(1.24,-.92)\M(1.1,-.95)\L(1.38,-.95)\S
+   \KK{.!28!black}\M(.04,.36)\C(.2,.52)(.3,.54)(.38,.52)\C(.4,.84)(.7,.98)(.96,.88)\C(1.26,.78)(1.28,.5)(1.4,.3)\C(1.6,0)(1.8,-.4)(1.97,-.9)%
+   \L(1.6,-.66)\C(1.2,-.7)(.7,-.7)(.5,-.36)\C(.36,-.1)(.42,.1)(.4,.32)\Z\F
+   \KK{.!52!black}\M(.86,.28)\C(1.2,.22)(1.5,-.2)(1.72,-.62)\C(1.3,-.56)(.9,-.5)(.82,-.16)\C(.78,0)(.8,.14)(.86,.28)\Z\F
+   \KK{yellow!75!orange}\O(.7,.6){.08}\F\KK{.!15!black}\O(.7,.6){.035}\F}%
+\FancyQrSince{2.5}%
 \FancyQrFigure*{skull}{\fancyqr@skull@chance*(1-\fancyqr@pumpkin@chance)}{xx/xx}{\fancyqr@hw@go{0}{2}{2}{\fancyqr@skull}}%
 % J: a jack-o'-lantern on a 2x2 block (#1 its name)
 \def\fancyqr@hw@J#1#2#3#4{\FancyQrFigure*{jack/#1}{\fancyqr@skull@chance*\fancyqr@pumpkin@chance*.25}{xx/xx}{\fancyqr@hw@go{0}{2}{2}{\fancyqr@hw@jack{#1}{#2}{#3}}}}%
@@ -248,11 +273,11 @@
 \def\fancyqr@hw@kk#1{\dimexpr#1sp*5523/10000\relax}%
 \def\fancyqr@hw@ell#1#2#3#4{\fancyqr@hw@els{\fancyqr@hw@sp{#1}}{\fancyqr@hw@sp{#2}}{\fancyqr@hw@sp{#3}}{\fancyqr@hw@sp{#4}}}%
 \def\fancyqr@hw@els#1#2#3#4{%
-   \noexpand\moveto(\fancyqr@sl@pt{#1+#3},\fancyqr@sl@pt{#2})%
-   \noexpand\curveto(\fancyqr@sl@pt{#1+#3},\fancyqr@sl@pt{#2+\fancyqr@hw@kk{#4}})(\fancyqr@sl@pt{#1+\fancyqr@hw@kk{#3}},\fancyqr@sl@pt{#2+#4})(\fancyqr@sl@pt{#1},\fancyqr@sl@pt{#2+#4})%
-   \noexpand\curveto(\fancyqr@sl@pt{#1-\fancyqr@hw@kk{#3}},\fancyqr@sl@pt{#2+#4})(\fancyqr@sl@pt{#1-#3},\fancyqr@sl@pt{#2+\fancyqr@hw@kk{#4}})(\fancyqr@sl@pt{#1-#3},\fancyqr@sl@pt{#2})%
-   \noexpand\curveto(\fancyqr@sl@pt{#1-#3},\fancyqr@sl@pt{#2-\fancyqr@hw@kk{#4}})(\fancyqr@sl@pt{#1-\fancyqr@hw@kk{#3}},\fancyqr@sl@pt{#2-#4})(\fancyqr@sl@pt{#1},\fancyqr@sl@pt{#2-#4})%
-   \noexpand\curveto(\fancyqr@sl@pt{#1+\fancyqr@hw@kk{#3}},\fancyqr@sl@pt{#2-#4})(\fancyqr@sl@pt{#1+#3},\fancyqr@sl@pt{#2-\fancyqr@hw@kk{#4}})(\fancyqr@sl@pt{#1+#3},\fancyqr@sl@pt{#2})%
+   \noexpand\moveto(\fancyqr@pt{#1+#3},\fancyqr@pt{#2})%
+   \noexpand\curveto(\fancyqr@pt{#1+#3},\fancyqr@pt{#2+\fancyqr@hw@kk{#4}})(\fancyqr@pt{#1+\fancyqr@hw@kk{#3}},\fancyqr@pt{#2+#4})(\fancyqr@pt{#1},\fancyqr@pt{#2+#4})%
+   \noexpand\curveto(\fancyqr@pt{#1-\fancyqr@hw@kk{#3}},\fancyqr@pt{#2+#4})(\fancyqr@pt{#1-#3},\fancyqr@pt{#2+\fancyqr@hw@kk{#4}})(\fancyqr@pt{#1-#3},\fancyqr@pt{#2})%
+   \noexpand\curveto(\fancyqr@pt{#1-#3},\fancyqr@pt{#2-\fancyqr@hw@kk{#4}})(\fancyqr@pt{#1-\fancyqr@hw@kk{#3}},\fancyqr@pt{#2-#4})(\fancyqr@pt{#1},\fancyqr@pt{#2-#4})%
+   \noexpand\curveto(\fancyqr@pt{#1+\fancyqr@hw@kk{#3}},\fancyqr@pt{#2-#4})(\fancyqr@pt{#1+#3},\fancyqr@pt{#2-\fancyqr@hw@kk{#4}})(\fancyqr@pt{#1+#3},\fancyqr@pt{#2})%
    \noexpand\closepath}%
 % a figure #3 kept under the name #1, with the points #2 defined while it is
 % built: \M, \L, \C, \Z move, line, curve, close, \F, \S fill, stroke, \T a
@@ -279,11 +304,11 @@
    \let\Pn\P \def\fancyqr@hw@fast{1}\fancyqr@hw@chk{#1}\fancyqr@hw@chk{#2}\fancyqr@hw@chk{#3}\fancyqr@hw@chk{#4}%
    \if1\fancyqr@hw@fast
       \def\Pn##1##2{\fancyqr@hw@Pn{#1}{#2}{#3}{#4}{#5}{#6}{##1}{##2}}%
-      \def\Pp##1##2{\fancyqr@sl@pt{(#1)*(##1)+(#2)*(##2)+\fancyqr@hw@sp{#5}},\fancyqr@sl@pt{(#3)*(##1)+(#4)*(##2)+\fancyqr@hw@sp{#6}}}\fi}%
+      \def\Pp##1##2{\fancyqr@pt{(#1)*(##1)+(#2)*(##2)+\fancyqr@hw@sp{#5}},\fancyqr@pt{(#3)*(##1)+(#4)*(##2)+\fancyqr@hw@sp{#6}}}\fi}%
 % a point of plain numbers through the map (kept as it is by the identity)
 \def\fancyqr@hw@Pn#1#2#3#4#5#6#7#8{\if1\fancyqr@hw@id #7,#8\else
-   \fancyqr@sl@pt{(#1)*\dimexpr#7pt\relax+(#2)*\dimexpr#8pt\relax+\dimexpr#5pt\relax},%
-   \fancyqr@sl@pt{(#3)*\dimexpr#7pt\relax+(#4)*\dimexpr#8pt\relax+\dimexpr#6pt\relax}\fi}%
+   \fancyqr@pt{(#1)*\dimexpr#7pt\relax+(#2)*\dimexpr#8pt\relax+\dimexpr#5pt\relax},%
+   \fancyqr@pt{(#3)*\dimexpr#7pt\relax+(#4)*\dimexpr#8pt\relax+\dimexpr#6pt\relax}\fi}%
 % 0 unless the coefficient #1 is 0, 1 or -1
 \def\fancyqr@hw@chk#1{\def\@tempa{#1}\def\@tempb{0}\ifx\@tempa\@tempb\else\def\@tempb{1}\ifx\@tempa\@tempb\else
    \def\@tempb{-1}\ifx\@tempa\@tempb\else\def\fancyqr@hw@fast{0}\fi\fi\fi}%
@@ -618,7 +643,7 @@
    \M(.7,.6)\C(.78,.72)(.8,.84)(.73,.93)\C(.69,.82)(.62,.76)(.58,.66)\Z\F
    {\K{.!70!white}\Q{.37}{.46}{.07}{.08}\F\Q{.63}{.46}{.07}{.08}\F}%
    {\K{.!35!black}\Q{.38}{.45}{.03}{.04}\F\Q{.62}{.45}{.03}{.04}\F\T{.04}\R\M(.34,.28)\C(.42,.18)(.58,.18)(.66,.28)\S
-   \M(.8,.3)\C(.9,.3)(.94,.22)(.9,.15)\S\M(.84,.17)\L(.88,.06)\L(.95,.17)\Z\F}}}%
+   \M(.76,.27)\C(.86,.28)(.9,.22)(.87,.16)\S\M(.81,.17)\L(.86,.07)\L(.93,.17)\Z\F\S}}}%
 % a hanging iron lantern on a column of #1 modules (a chain from a ring, a roof,
 % a cage with a pale glow around a yellow core between the module centers, the
 % bars over it, a base); a street lamp and a jack-o'-lantern on a post stand
@@ -706,7 +731,7 @@
 % centers on the right, the hat band, the dress and the pot over the others
 \def\fancyqr@hw@witch#1#2{\fancyqr@hw@var{33}\fancyqr@hw@D{witch#1\fancyqr@hw@dig12}{#2}{%
    {\K{.!50!black}\M(\P{.34}{.36})\C(\P{.14}{.24})(\P{.06}{-.1})(\P{.14}{-.55})\C(\P{.2}{-.66})(\P{.32}{-.56})(\P{.36}{-.42})\L(\P{.44}{-.05})\Z\F}%
-   \M(\P{.4}{-.1})\C(\P{.56}{-.16})(\P{.66}{-.3})(\P{.7}{-.55})\C(\P{.8}{-1.1})(\P{.95}{-1.6})(\P{1.08}{-1.88})\L(\P{.97}{-1.99})\L(\P{.87}{-1.86})\L(\P{.75}{-1.99})%
+   \M(\P{.4}{-.1})\C(\P{.56}{-.16})(\P{.66}{-.3})(\P{.7}{-.55})\C(\P{.78}{-1.1})(\P{.88}{-1.6})(\P{.97}{-1.88})\L(\P{.92}{-1.98})\L(\P{.84}{-1.86})\L(\P{.75}{-1.99})%
    \L(\P{.63}{-1.85})\L(\P{.51}{-1.98})\L(\P{.39}{-1.86})\L(\P{.27}{-1.99})\L(\P{.15}{-1.87})\L(\P{.04}{-1.97})\C(\P{.07}{-1.5})(\P{.16}{-1})(\P{.24}{-.6})%
    \C(\P{.26}{-.4})(\P{.3}{-.2})(\P{.4}{-.1})\Z\F
    {\K{.!75!black}\M(\P{.27}{-.62})\L(\P{.7}{-.58})\L(\P{.69}{-.48})\L(\P{.26}{-.52})\Z\F
@@ -714,7 +739,7 @@
    {\K{.!35!white}\Q{1.4}{-.44}{.055}{.06}\F\M(\P{.34}{.36})\L(\P{.6}{.36})\C(\P{.6}{.3})(\P{.61}{.25})(\P{.63}{.2})\L(\P{.73}{.1})\L(\P{.63}{.08})%
    \C(\P{.64}{.04})(\P{.64}{0})(\P{.62}{-.04})\L(\P{.6}{-.09})\C(\P{.5}{-.15})(\P{.4}{-.13})(\P{.34}{-.05})\Z\F}%
    {\K{.!25!black}\Q{.52}{.2}{.025}{.025}\F}%
-   \Q{.5}{.38}{.55}{.07}\F\M(\P{.27}{.4})\C(\P{.32}{.62})(\P{.4}{.8})(\P{.54}{.9})\C(\P{.66}{.97})(\P{.8}{.96})(\P{.9}{.86})\C(\P{.78}{.88})(\P{.68}{.84})(\P{.66}{.74})%
+   \Q{.5}{.38}{.47}{.07}\F\M(\P{.27}{.4})\C(\P{.32}{.62})(\P{.4}{.8})(\P{.54}{.9})\C(\P{.66}{.97})(\P{.8}{.96})(\P{.9}{.86})\C(\P{.78}{.88})(\P{.68}{.84})(\P{.66}{.74})%
    \C(\P{.64}{.62})(\P{.68}{.5})(\P{.74}{.42})\Z\F
    {\K{.!55!black}\M(\P{.29}{.44})\L(\P{.73}{.44})\L(\P{.71}{.53})\L(\P{.31}{.53})\Z\F}%
    \ifnum\fancyqr@hw@dig12=\z@
@@ -753,7 +778,7 @@
    \ifcase\h@k\space\Q{.5}{.5}{.3}{.28}\F{\K{.!70!black}\h@t-\h@t+\ifnum\fancyqr@hw@dig82=\z@
       \M(.36,.3)\L(.46,.26)\L(.66,.72)\L(.56,.76)\Z\F\K{.!65!white}\Q{.41}{.62}{.08}{.045}\F\else
       \K{.!65!white}\Q{.38}{.58}{.04}{.04}\F\Q{.6}{.38}{.04}{.04}\F\Q{.62}{.64}{.04}{.04}\F\Q{.44}{.38}{.035}{.035}\F\fi}%
-   \or\M(.45,.05)\L(.55,.05)\L(.55,.3)\L(.45,.3)\Z\F\Q{.5}{.58}{.34}{.34}\F
+   \or\M(.45,.1)\C(.45,.03)(.55,.03)(.55,.1)\L(.55,.3)\L(.45,.3)\Z\F\Q{.5}{.58}{.34}{.34}\F
       {\K{.!60!black}\T{.05}\R\M(.5,.58)\C(.62,.58)(.62,.74)(.5,.74)\C(.32,.74)(.3,.48)(.5,.43)%
       \C(.72,.38)(.76,.72)(.58,.84)\S}%
    \or\M(.14,.1)\L(.86,.1)\L(.56,.86)\C(.53,.93)(.47,.93)(.44,.86)\Z\F
@@ -766,8 +791,10 @@
    \or\Q{.5}{.5}{.4}{.4}\F{\K{.!65!black}\fancyqr@hw@rays\F\K{.!70!white}\Q{.34}{.68}{.05}{.04}\F\Q{.68}{.3}{.04}{.04}\F}%
    \else\M(.2,.18)\L(.8,.18)\C(.84,.5)(.7,.84)(.5,.84)\C(.3,.84)(.16,.5)(.2,.18)\Z\F
       {\K{.!70!white}\Q{.34}{.4}{.035}{.035}\F\Q{.66}{.4}{.035}{.035}\F\Q{.5}{.7}{.035}{.035}\F\Q{.32}{.58}{.03}{.03}\F\Q{.68}{.58}{.03}{.03}\F}%
-      {\K{.!60!black}\M(.18,.14)\L(.82,.14)\L(.8,.22)\L(.2,.22)\Z\F}\fi}}%
-\def\fancyqr@hw@rays{\M(.5,.5)\L(.5,.9)\L(.3,.86)\Z\M(.5,.5)\L(.87,.35)\L(.84,.58)\Z\M(.5,.5)\L(.2,.2)\L(.5,.1)\Z}%
+      {\K{.!60!black}\T{.08}\R\M(.2,.18)\L(.8,.18)\S}\fi}}%
+\def\fancyqr@hw@rays{\M(.5,.5)\L(.846,.7)\C(.775,.824)(.643,.9)(.5,.9)\Z%
+   \M(.5,.5)\L(.154,.7)\C(.082,.576)(.082,.424)(.154,.3)\Z%
+   \M(.5,.5)\L(.5,.1)\C(.643,.1)(.775,.176)(.846,.3)\Z}%
 % small things on a lone module, by the place: a skull, an eyeball, a pumpkin or
 % jack-o'-lantern (the cores, smaller), a candle with a flame, a bat, a potion
 % and crossed bones; all dark over the center, details darker, lights lighter
@@ -811,7 +838,7 @@
    \else\M(\P{.6}{\h@b})\L(\P{.68}{\h@b})\L(\P{.68}{\h@t})\L(\P{.6}{\h@t})\Z\F
    \M(\P{1.32}{\h@b})\L(\P{1.4}{\h@b})\L(\P{1.4}{\h@t})\L(\P{1.32}{\h@t})\Z\F
    \K{.!65!white}\M(\Pn{.8}{.6})\L(\Pn{1.2}{.6})\L(\Pn{1.2}{.64})\L(\Pn{.8}{.64})\Z\F\fi}%
-   \else\M(\Pn{.06}{.4})\L(\Pn{1.12}{.4})\L(\Pn{1.12}{.6})\L(\Pn{.06}{.6})\Z\F\Q{1.5}{.5}{.44}{.44}\F
+   \else\M(\Pn{.16}{.4})\L(\Pn{1.12}{.4})\L(\Pn{1.12}{.6})\L(\Pn{.16}{.6})\C(\Pn{.03}{.6})(\Pn{.03}{.4})(\Pn{.16}{.4})\Z\F\Q{1.5}{.5}{.44}{.44}\F
    {\K{.!60!black}\T{.06}\R\M(\Pn{1.5}{.5})\C(\Pn{1.66}{.5})(\Pn{1.66}{.72})(\Pn{1.5}{.72})%
    \C(\Pn{1.26}{.72})(\Pn{1.22}{.4})(\Pn{1.5}{.34})\C(\Pn{1.8}{.28})(\Pn{1.86}{.72})(\Pn{1.6}{.86})\S}\fi}}%
 % a bone broken on an L of three modules, drawn for xx/x. and mirrored (#1 the
@@ -1049,8 +1076,8 @@
       \h@t{\the\numexpr3*\@tempcnta-2}{\h@a+(\the\@tempcnta-.67)*\h@d}%
       \h@t{\the\numexpr3*\@tempcnta-1}{\h@a+(\the\@tempcnta-.33)*\h@d}%
       \h@t{\the\numexpr3*\@tempcnta}{\h@a+\the\@tempcnta*\h@d}}%
-   \def\h@p##1##2{\fancyqr@sl@pt{\dimexpr##1 sp*\csname h@c##2\endcsname/65536\relax},%
-      \fancyqr@sl@pt{\dimexpr##1 sp*\csname h@s##2\endcsname/65536\relax}}%
+   \def\h@p##1##2{\fancyqr@pt{\dimexpr##1 sp*\csname h@c##2\endcsname/65536\relax},%
+      \fancyqr@pt{\dimexpr##1 sp*\csname h@s##2\endcsname/65536\relax}}%
    \edef\h@R{\number\dimexpr\h@r pt\relax}%
    \let\h@acc\@empty\def\h@add##1{\edef\h@acc{\unexpanded\expandafter{\h@acc}##1}}%
    \@tempcnta\z@\@whilenum\@tempcnta<\h@n\do{%

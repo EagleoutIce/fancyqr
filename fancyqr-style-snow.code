@@ -3,6 +3,7 @@
 % \fancyqr@snow@height, \fancyqr@snow@wave and \fancyqr@snow@chance (of a row
 % of tiles to get snow), \fancyqr@snow@icicle@chance (of a snow-covered tile to
 % get ice running down over it, and with white below drips on its lower edge)
+\FancyQrSince{2.5}%
 \@ifundefined{fancyqr@snow@color}{\def\fancyqr@snow@color{blue!5!white}}{}%
 \@ifundefined{fancyqr@snow@line}{\def\fancyqr@snow@line{blue!25!gray!55!white}}{}%
 \@ifundefined{fancyqr@snow@height}{\def\fancyqr@snow@height{.32}}{}%
@@ -18,11 +19,15 @@
 \def\fancyqr@snow@sin#1{\csname fancyqr@snow@sin@\fancyqr@snow@mod{#1}{63}\endcsname}%
 \def\fancyqr@snow@mod#1#2{\the\numexpr(#1)-#2*(((#1)-(#2-1)/2)/#2)\relax}%
 % the wave at column #2, row #3: its height \fancyqr@snow@h and slope \fancyqr@snow@s,
-% both 0 at a free end (#1 = 1), which meets the round corner
-\def\fancyqr@snow@wave@at#1#2#3{%
-   \ifnum#1=\@ne\def\fancyqr@snow@h{0}\def\fancyqr@snow@s{0}\else
-      \edef\fancyqr@snow@h{\fancyqr@snow@wave*\fancyqr@snow@sin{23*#2+17*#3}}%
-      \edef\fancyqr@snow@s{2.3*\fancyqr@snow@wave*\fancyqr@snow@sin{23*#2+17*#3+16}}\fi}%
+% both 0 at a free end (#1 = 1), which meets the round corner; 2 tapers off to the tile
+\def\fancyqr@snow@wave@at#1#2#3{\ifcase#1
+      \edef\fancyqr@snow@h{\fancyqr@snow@by\fancyqr@snow@wave{\fancyqr@snow@sin{23*#2+17*#3}}}%
+      \edef\fancyqr@snow@s{\fancyqr@snow@by{2.3}{\fancyqr@snow@by\fancyqr@snow@wave{\fancyqr@snow@sin{23*#2+17*#3+16}}}}%
+   \or\def\fancyqr@snow@h{0}\def\fancyqr@snow@s{0}%
+   \else\edef\fancyqr@snow@h{-\fancyqr@snow@height}\def\fancyqr@snow@s{0}\fi}%
+% a sum of lengths and the product of two decimals, as decimals
+\def\fancyqr@snow@d#1{\strip@pt\dimexpr#1\relax}%
+\def\fancyqr@snow@by#1#2{\strip@pt\dimexpr#1\dimexpr#2\p@\relax\relax}%
 % the shape of a cap of width #1 on tiles with corner radius #2 and top at
 % \fancyqr@snow@one (tiles are drawn larger by their overlap); #3/#4 are 1 if the
 % left/right end is free, 0 if the snow runs on to the neighbour; cached
@@ -58,19 +63,23 @@
 % slopes of the wave at its ends; #1 column, #2 row of the left end of the cap
 \def\fancyqr@snow@waves#1#2{%
    \fancyqr@snow@wave@at\fancyqr@snow@l{#1}{#2}%
-   \edef\fancyqr@snow@tl{\fpeval{\fancyqr@snow@top+\fancyqr@snow@h}}%
+   \edef\fancyqr@snow@tl{\fancyqr@snow@d{\fancyqr@snow@top\p@+\fancyqr@snow@h\p@}}%
    \let\fancyqr@snow@px\fancyqr@snow@xl \let\fancyqr@snow@ph\fancyqr@snow@h \let\fancyqr@snow@ps\fancyqr@snow@s
    \def\fancyqr@snow@up{}%
-   \fancyqr@snow@c\fpeval{ceil(\fancyqr@snow@xl+.01)}\relax
-   \@whilenum\fancyqr@snow@c<\fpeval{ceil(\fancyqr@snow@xr-.01)}\do{%
+   \fancyqr@snow@c\ifdim\fancyqr@snow@xl\p@<.99\p@\@ne\else\fpeval{ceil(\fancyqr@snow@xl+.01)}\relax\fi
+   \edef\fancyqr@snow@cm{\ifdim\fancyqr@snow@xr\p@<1.01\p@1\else\fpeval{ceil(\fancyqr@snow@xr-.01)}\fi}%
+   \@whilenum\fancyqr@snow@c<\fancyqr@snow@cm\do{%
       \fancyqr@snow@wave@at0{\the\numexpr#1+\fancyqr@snow@c\relax}{#2}\fancyqr@snow@seg{\the\fancyqr@snow@c}%
       \advance\fancyqr@snow@c\@ne}%
    \fancyqr@snow@wave@at\fancyqr@snow@r{\the\numexpr#1+\fancyqr@snow@w\relax}{#2}\fancyqr@snow@seg\fancyqr@snow@xr}%
 \def\fancyqr@snow@seg#1{%
+   \edef\fancyqr@snow@dx{\fancyqr@snow@d{(#1\p@-\fancyqr@snow@px\p@)/3}}%
    \edef\@tempa{\noexpand\curveto
-      (\fpeval{(2*\fancyqr@snow@px+#1)/3},\fpeval{\fancyqr@snow@top+\fancyqr@snow@ph+\fancyqr@snow@ps*(#1-\fancyqr@snow@px)/3})%
-      (\fpeval{(\fancyqr@snow@px+2*#1)/3},\fpeval{\fancyqr@snow@top+\fancyqr@snow@h-\fancyqr@snow@s*(#1-\fancyqr@snow@px)/3})%
-      (#1,\fpeval{\fancyqr@snow@top+\fancyqr@snow@h})}%
+      (\fancyqr@snow@d{(\fancyqr@snow@px\p@*2+#1\p@)/3},%
+       \fancyqr@snow@d{\fancyqr@snow@top\p@+\fancyqr@snow@ph\p@+\fancyqr@snow@by\fancyqr@snow@ps\fancyqr@snow@dx\p@})%
+      (\fancyqr@snow@d{(\fancyqr@snow@px\p@+#1\p@*2)/3},%
+       \fancyqr@snow@d{\fancyqr@snow@top\p@+\fancyqr@snow@h\p@-\fancyqr@snow@by\fancyqr@snow@s\fancyqr@snow@dx\p@})%
+      (#1,\fancyqr@snow@d{\fancyqr@snow@top\p@+\fancyqr@snow@h\p@})}%
    \edef\fancyqr@snow@up{\unexpanded\expandafter{\fancyqr@snow@up}\unexpanded\expandafter{\@tempa}}%
    \edef\fancyqr@snow@px{#1}\let\fancyqr@snow@ph\fancyqr@snow@h \let\fancyqr@snow@ps\fancyqr@snow@s}%
 % #1 is \lineto to fill and \moveto to outline: a seam to a neighbour has no outline
@@ -119,11 +128,49 @@
 % an end at a dark neighbour ends flush, as the snow runs on or meets a wall;
 % nothing lies above the top row (but in the gallery of tiles) or hangs below the bottom one
 \def\fancyqr@snow@tile#1#2#3#4{%
-\ifnum\fancyqr@pass=\@ne\fancyqr@rounded@rect#1#2#3#4%
-\else\fancyqr@snow@cap\fi}%
+\ifnum\fancyqr@pass=\@ne\FancyQrFigureTile{\fancyqr@rounded@rect#1#2#3#4}%
+\else\edef\@tempa{\FancyQrFigureAt{\the\i}{\the\j}\fancyqr@snow@figabove{\the\j}}%
+   \ifx\@tempa\@empty\fancyqr@snow@cap\fi\fi}%
+% the figures in the row above at and next to column #1, which keep snow away
+\def\fancyqr@snow@figabove#1{\FancyQrFigureAt{\the\numexpr\i-\@ne}{\the\numexpr#1-\@ne}%
+   \FancyQrFigureAt{\the\numexpr\i-\@ne}{#1}\FancyQrFigureAt{\the\numexpr\i-\@ne}{\the\numexpr#1+\@ne}}%
+% 1 if the snow ends at the neighbour in column #1 (#2 is 1 if that one is dark)
+\def\fancyqr@snow@ends#1#2{\ifnum#2=\@ne\ifx\fancyqr@loaded@style\fancyqr@snow@nm
+   \if\relax\detokenize\expandafter{\expanded{\fancyqr@snow@figabove{#1}}}\relax0\else2\fi\else0\fi\else1\fi}%
 % now and then a pale snowflake in a free white module between the tiles (white
 % above it, so no icicle hangs into it), by the place
 \def\fancyqr@snow@nm{snow}%
+% woolly hats, penguins and mittens, in this style alone
+\ifx\fancyqr@loaded@style\fancyqr@snow@nm
+\@ifundefined{fancyqr@beanie@chance}{\def\fancyqr@beanie@chance{.35}}{}%
+\@ifundefined{fancyqr@penguin@chance}{\def\fancyqr@penguin@chance{.5}}{}%
+\@ifundefined{fancyqr@mitten@chance}{\def\fancyqr@mitten@chance{.2}}{}%
+{\globalcolorstrue
+\definecolor{fancyqr@snow@red}{HTML}{9E2F3C}\definecolor{fancyqr@snow@blue}{HTML}{27557F}\definecolor{fancyqr@snow@pine}{HTML}{1F5B4C}%
+\definecolor{fancyqr@snow@coal}{HTML}{20252F}\definecolor{fancyqr@snow@beak}{HTML}{D9771F}}%
+\FancyQrSince{2.6}%
+\def\fancyqr@snow@wool{\def\h@m{\ifcase\fancyqr@dr@v\space red\or blue\else pine\fi}}%
+\fancyqr@dr@fig{snow}{beanie}{\fancyqr@beanie@chance}{xx/xx}3{\fancyqr@snow@wool}{%
+   \K\h@m\M(.2,-.5)\C(.14,.36)(.5,.66)(1,.66)\C(1.5,.66)(1.86,.36)(1.8,-.5)\Z\F
+   \KK{white}\T{.09}\R\M(.3,-.1)\L(.5,.08)\L(.7,-.1)\L(.9,.08)\L(1.1,-.1)\L(1.3,.08)\L(1.5,-.1)\L(1.7,.08)\S
+   \K{\h@m!55!black}\M(.2,-.42)\L(1.8,-.42)\C(2,-.42)(2,-.94)(1.8,-.94)\L(.2,-.94)\C(0,-.94)(0,-.42)(.2,-.42)\Z\F
+   \K{\h@m}\T{.05}\M(.4,-.5)\L(.4,-.86)\M(.7,-.5)\L(.7,-.86)\M(1,-.5)\L(1,-.86)\M(1.3,-.5)\L(1.3,-.86)\M(1.6,-.5)\L(1.6,-.86)\S
+   \K{\h@m!70!black}\O(1,.7){.26}\F}%
+\fancyqr@dr@fig{snow}{penguin}{\fancyqr@penguin@chance}{.0./0x0/0x0/.0.}1{}{%
+   \K{beak}\E(.32,-.9){.2}{.07}\E(.68,-.9){.2}{.07}\F
+   \K{coal}\M(.5,.96)\C(.86,.96)(.88,.6)(.86,.3)\C(1.02,0)(1,-.5)(.92,-.62)\C(.86,-.8)(.7,-.88)(.5,-.88)\C(.3,-.88)(.14,-.8)(.08,-.62)%
+   \C(0,-.5)(-.02,0)(.14,.3)\C(.12,.6)(.14,.96)(.5,.96)\Z\F
+   \KK{white}\M(.36,-.12)\C(.2,-.4)(.26,-.74)(.5,-.76)\C(.74,-.74)(.8,-.4)(.64,-.12)\C(.56,-.2)(.44,-.2)(.36,-.12)\Z\O(.34,.66){.09}\O(.66,.66){.09}\F
+   \K{coal}\O(.36,.65){.045}\O(.64,.65){.045}\O(.5,-.4){.12}\F\K{beak}\M(.39,.56)\L(.61,.56)\L(.5,.42)\Z\F
+   \K{red}\T{.18}\R\M(.23,.21)\L(.77,.21)\S\M(.62,.2)\L(.84,.2)\L(.84,-.2)\L(.73,-.14)\L(.62,-.2)\Z\F}%
+\fancyqr@dr@fig{snow}{mitten}{\fancyqr@mitten@chance}{.0./0x0/.0.}6{\ifnum\fancyqr@dr@v>2 \fancyqr@dr@mirror1\fi
+      \def\h@m{\ifcase\fancyqr@dr@v\space red\or blue\or pine\or red\or blue\else pine\fi}}{%
+   \K\h@m\M(.3,.2)\L(.3,.68)\C(.3,.99)(.74,.99)(.74,.68)\L(.74,.2)\Z\F
+   \T{.17}\R\M(.33,.34)\L(.2,.56)\S
+   \K{\h@m!60!black}\T{.05}\R\B(.23,.06)(.81,.22)\F\B(.23,.06)(.81,.22)\S
+   \KK{white}\T{.05}\R\M(.38,.34)\L(.45,.42)\L(.52,.34)\L(.59,.42)\L(.66,.34)\S}%
+\FancyQrSince{2.5}%
+\fi
 \def\fancyqr@snow@fall{\ifx\fancyqr@loaded@style\fancyqr@snow@nm{\unitlength\qr@modulesize
    \fancyqr@mixcolor{\fancyqr@snow@line!55!white}\linethickness{.04\unitlength}\roundcap
    \@tempcnta\@ne\@whilenum\@tempcnta<\@max@y\do{\advance\@tempcnta\@ne\@tempcntb\z@
@@ -136,14 +183,17 @@
       \ifnum\ifnum\@tempcnta<10 \ifnum\@tempcntb<10 1\else\ifnum\@tempcntb>\numexpr\@max@x-9\relax1\else0\fi\fi
          \else\ifnum\@tempcnta>\numexpr\@max@y-9\relax\ifnum\@tempcntb<10 1\else0\fi\else0\fi\fi=\z@
          \put(\the\@tempcntb,\the\numexpr\@max@y-\@tempcnta\relax){\fancyqr@snow@flake}\fi\fi\fi\fi\fi}}}\fi}%
-\def\fancyqr@snow@flake{\edef\h@r{\fpeval{15*\fancyqr@snow@ih}}%
-   \@for\@tempa:=0,60,120\do{\edef\@tempb{\fpeval{\@tempa+\h@r}}%
-      \moveto(\fpeval{.5-.22*cosd(\@tempb)},\fpeval{.5-.22*sind(\@tempb)})\lineto(\fpeval{.5+.22*cosd(\@tempb)},\fpeval{.5+.22*sind(\@tempb)})}%
-   \@for\@tempa:=0,60,120,180,240,300\do{\edef\@tempb{\fpeval{\@tempa+\h@r}}%
-      \moveto(\fpeval{.5+.14*cosd(\@tempb)+.07*cosd(\@tempb+50)},\fpeval{.5+.14*sind(\@tempb)+.07*sind(\@tempb+50)})%
-      \lineto(\fpeval{.5+.14*cosd(\@tempb)},\fpeval{.5+.14*sind(\@tempb)})%
-      \lineto(\fpeval{.5+.14*cosd(\@tempb)+.07*cosd(\@tempb-50)},\fpeval{.5+.14*sind(\@tempb)+.07*sind(\@tempb-50)})}%
-   \strokepath}%
+\def\fancyqr@snow@flake{\fancyqr@keep@path{snow}{fk\fancyqr@snow@ih}{%
+   \fancyqr@snow@arm{0}\fancyqr@snow@arm{60}\fancyqr@snow@arm{120}%
+   \fancyqr@snow@twig{0}\fancyqr@snow@twig{60}\fancyqr@snow@twig{120}%
+   \fancyqr@snow@twig{180}\fancyqr@snow@twig{240}\fancyqr@snow@twig{300}}\strokepath}%
+% a line through the center at #1 degrees, turned by the place, and the two
+% branches at one end
+\def\fancyqr@snow@arm#1{\noexpand\moveto\fancyqr@snow@on{-.22}{#1}00\noexpand\lineto\fancyqr@snow@on{.22}{#1}00}%
+\def\fancyqr@snow@twig#1{\noexpand\moveto\fancyqr@snow@on{.14}{#1}{.07}{50}%
+   \noexpand\lineto\fancyqr@snow@on{.14}{#1}00\noexpand\lineto\fancyqr@snow@on{.14}{#1}{.07}{-50}}%
+\def\fancyqr@snow@on#1#2#3#4{\fancyqr@xy{.5+#1*cosd(#2+15*\fancyqr@snow@ih)+#3*cosd(#2+15*\fancyqr@snow@ih+#4)}%
+   {.5+#1*sind(#2+15*\fancyqr@snow@ih)+#3*sind(#2+15*\fancyqr@snow@ih+#4)}}%
 \FancyQrExtras{flakes}%
 % a host style may define \fancyqr@snow@host@<style>, run per tile to set
 % \fancyqr@snow@hk (0 no snow, else 1), \fancyqr@snow@hy (the module height of the
@@ -153,14 +203,15 @@
    \ifcsname fancyqr@snow@host@\fancyqr@loaded@style\endcsname\csname fancyqr@snow@host@\fancyqr@loaded@style\endcsname\fi
    \ifnum\fancyqr@snow@hk>\z@\fancyqr@snow@cap@\fi}%
 \def\fancyqr@snow@cap@{\ifnum\@up\ifnum\i=\@ne\iffancyqr@gallery@\else1\fi\fi=\z@\fancyqr@snow@run{\the\i}{\the\j}\iffancyqr@snow@
-   \edef\fancyqr@snow@fl{\ifnum\@left=\@ne0\else1\fi}\edef\fancyqr@snow@fr{\ifnum\@right=\@ne0\else1\fi}%
-   \edef\fancyqr@snow@height{\fpeval{\fancyqr@snow@hs*\fancyqr@snow@height}}%
-   \ifnum\fancyqr@snow@fl\fancyqr@snow@fr=11 \edef\fancyqr@snow@height{\fpeval{.6*\fancyqr@snow@height}}\fi
-   \edef\fancyqr@snow@one{\fpeval{\fancyqr@snow@hy*\fancyqr@snow@scale}}%
+   \edef\fancyqr@snow@fl{\fancyqr@snow@ends{\the\numexpr\j-\@ne}\@left}\edef\fancyqr@snow@fr{\fancyqr@snow@ends{\the\numexpr\j+\@ne}\@right}%
+   \edef\fancyqr@snow@height{\fancyqr@snow@by\fancyqr@snow@hs\fancyqr@snow@height}%
+   \ifnum\fancyqr@snow@fl\fancyqr@snow@fr=11 \edef\fancyqr@snow@height{\fancyqr@snow@by{.6}\fancyqr@snow@height}\fi
+   \edef\fancyqr@snow@one{\fancyqr@snow@by\fancyqr@snow@hy\fancyqr@snow@scale}%
    \fancyqr@snow@setup1\fancyqr@rounding@factor\fancyqr@snow@fl\fancyqr@snow@fr
    \fancyqr@snow@ice{\linethickness{.06\unitlength}\color{\fancyqr@snow@line}\fancyqr@snow@ip\strokepath}%
    \fancyqr@snow@draw{\the\j}{\the\i}\fancyqr@snow@ice{\color{\fancyqr@snow@color}\fancyqr@snow@ip\closepath\fillpath}%
-   \ifnum\fancyqr@snow@hd>\z@\ifnum\@down\ifnum\i=\@max@y1\fi=\z@\fancyqr@snow@icicles\fi\fi
+   \ifnum\fancyqr@snow@hd>\z@\ifnum\@down\ifnum\i=\@max@y1\fi\ifcsname fancyqr@F@\the\numexpr\i+\@ne\relax @\the\j\endcsname1\fi=\z@
+      \fancyqr@snow@icicles\fi\fi
 \fi\fi}%
 % one or two pale drips of melting snow that run from the lower edge of a
 % snow-covered tile into the white module below, a narrow neck ending in a round

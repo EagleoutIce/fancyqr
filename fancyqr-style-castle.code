@@ -751,7 +751,7 @@
    \fancyqr@cs@b{2*\i+1}\j{\fancyqr@cs@P{Wa}{\fancyqr@cs@rr{.125}{.025}{.475}{.27}{.08}{.03}{.03}{.03}}}%
    \fancyqr@cs@b{2*\i+1}{\j+1}{\fancyqr@cs@P{Wb}{\fancyqr@cs@rr{.525}{.025}{.875}{.27}{.03}{.08}{.03}{.03}}}%
    {\fancyqr@cs@lit\fancyqr@cs@rq{.125}{.31}{.875}{.555}{.03}\fillpath}%
-   {\fancyqr@cs@trunk\fancyqr@cs@P{Wp}{\fancyqr@cs@rq{.16}{.58}{.22}{.8}0%
+   {\fancyqr@cs@trunk\fancyqr@cs@P{Wq}{\fancyqr@cs@rq{.16}{.58}{.22}{.8}0%
       \fancyqr@cs@rq{.78}{.58}{.84}{.8}0\fancyqr@cs@rq{.16}{.7}{.84}{.73}0}\fillpath}%
    {\fancyqr@cs@roof\moveto(.04,.76)\lineto(.96,.76)\lineto(.5,.98)\closepath\fillpath
     \fancyqr@cs@roofs\moveto(.5,.76)\lineto(.96,.76)\lineto(.5,.98)\closepath\fillpath}}%
@@ -770,8 +770,8 @@
     \fancyqr@cs@leafa\fancyqr@cs@P{Fb}{%
       \fancyqr@cs@rq{.23}{.45}{.77}{.99}{.27}\fancyqr@cs@rq{.07}{.34}{.51}{.78}{.22}\fancyqr@cs@rq{.49}{.34}{.93}{.78}{.22}\fancyqr@cs@rq{.28}{.25}{.72}{.69}{.22}}\fillpath
     \fancyqr@cs@leafb\fancyqr@cs@P{Ff}{%
-      \fancyqr@cs@rq{.01}{.15}{.39}{.53}{.19}\fancyqr@cs@rq{0}{.13}{.24}{.37}{.12}\fancyqr@cs@rq{.17}{.11}{.43}{.37}{.13}%
-      \fancyqr@cs@rq{.61}{.16}{.99}{.54}{.19}\fancyqr@cs@rq{.57}{.11}{.83}{.37}{.13}\fancyqr@cs@rq{.76}{.13}{1}{.37}{.12}}\fillpath
+      \fancyqr@cs@rq{.02}{.15}{.39}{.53}{.19}\fancyqr@cs@rq{.02}{.13}{.24}{.37}{.11}\fancyqr@cs@rq{.17}{.11}{.43}{.37}{.13}%
+      \fancyqr@cs@rq{.61}{.16}{.98}{.54}{.19}\fancyqr@cs@rq{.57}{.11}{.83}{.37}{.13}\fancyqr@cs@rq{.76}{.13}{.98}{.37}{.11}}\fillpath
     \fancyqr@cs@leafc\fancyqr@cs@P{Fl}{%
       \fancyqr@cs@rq{.3}{.69}{.52}{.91}{.11}\fancyqr@cs@rq{.07}{.33}{.23}{.49}{.08}\fancyqr@cs@rq{.66}{.34}{.82}{.5}{.08}}\fillpath}}%
 % a mountain range over a free bar of #1 modules: a dark peak over every
@@ -814,8 +814,8 @@
    \moveto(0,0)\curveto(.2,.12)(.3,.5)(.36,.74)\lineto(.64,.74)\curveto(.7,.5)(.8,.12)(1,0)\closepath\fillpath
    \fancyqr@cs@crag\moveto(.5,.74)\lineto(.64,.74)\curveto(.7,.5)(.8,.12)(1,0)\lineto(.62,0)\closepath\fillpath
    \fancyqr@mixcolor{.!20!orange!85!red}\moveto(.4,.74)\curveto(.44,.8)(.56,.8)(.6,.74)\closepath\fillpath
-   \linethickness{.045\unitlength}\roundcap\moveto(.42,.74)\curveto(.38,.6)(.34,.46)(.27,.34)\strokepath
-   \color{gray!35!white}\fancyqr@cs@dot{.5}{.88}{.06}\fillpath\fancyqr@cs@dot{.58}{.94}{.045}\fillpath\fancyqr@cs@dot{.43}{.95}{.035}\fillpath}}%
+   \linethickness{.045\unitlength}\roundcap\moveto(.43,.75)\curveto(.4,.62)(.37,.5)(.32,.37)\strokepath
+   \color{gray!35!white}\fancyqr@cs@dot{.5}{.86}{.055}\fillpath\fancyqr@cs@dot{.57}{.915}{.042}\fillpath\fancyqr@cs@dot{.62}{.965}{.03}\fillpath}}%
 % the place of a module in a finder pattern (row and column from 0 to 6, -1
 % for the alignment patterns and the hidden center) and the design of that one
 \def\fancyqr@cs@pos{\fancyqr@cs@v\z@
@@ -984,6 +984,32 @@
 \def\fancyqr@cs@gatehouse{\fancyqr@cs@blk{2}{3}\fancyqr@cs@gate{1.2}{1.8}{-1}{-.08}\fancyqr@cs@wins2{-.76}{-.26}}%
 \FancyQrFigure{dragon}{\fancyqr@dragon@chance}{000/xxx/xxx}{\fancyqr@cs@dragon}%
 \FancyQrFigure{gatehouse}{\fancyqr@gatehouse@chance}{000/xxx/xxx}{\fancyqr@cs@gatehouse}%
+% a windmill, a treasure chest and a shield before crossed swords
+\@ifundefined{fancyqr@windmill@chance}{\def\fancyqr@windmill@chance{.35}}{}%
+\@ifundefined{fancyqr@chest@chance}{\def\fancyqr@chest@chance{.35}}{}%
+\@ifundefined{fancyqr@shield@chance}{\def\fancyqr@shield@chance{.15}}{}%
+\FancyQrSince{2.6}%
+\fancyqr@dr@fig{cs}{windmill}{\fancyqr@windmill@chance}{00/xx/xx}3{%
+      \def\h@w##1{\M({1+.1*cosd(##1)},{.12+.1*sind(##1)})\L({1+.94*cosd(##1)},{.12+.86*sind(##1)})%
+         \L({1+.94*cosd(##1)-.26*sind(##1)},{.12+.86*sind(##1)+.26*cosd(##1)})\L({1+.26*cosd(##1)-.2*sind(##1)},{.12+.26*sind(##1)+.2*cosd(##1)})\Z}%
+      \def\h@a{(8+12*\fancyqr@dr@v)}}{%
+   \KK{.!78!black}\M(.5,.3)\L(1.5,.3)\L(1.82,-.97)\L(.18,-.97)\Z\F\KK{.!60!black}\M(1.1,.3)\L(1.5,.3)\L(1.82,-.97)\L(1.2,-.97)\Z\F
+   \KK{.!40!fancyqr@cs@grey!75!black}\T{.035}\M(.42,0)\L(1.58,0)\M(.35,-.3)\L(1.65,-.3)\M(.27,-.62)\L(1.73,-.62)\S
+   \KK{.!45!red!62!black}\M(.4,.26)\C(.5,.7)(.8,.9)(1,.95)\C(1.2,.9)(1.5,.7)(1.6,.26)\Z\F
+   \KK{.!30!black}\M(.8,-.97)\L(.8,-.62)\C(.82,-.44)(1.18,-.44)(1.2,-.62)\L(1.2,-.97)\Z\F
+   \KK{.!45!brown!62!black}\h@w{\h@a}\h@w{\h@a+90}\h@w{\h@a+180}\h@w{\h@a+270}\F
+   \KK{.!15!white}\T{.03}\h@w{\h@a}\h@w{\h@a+90}\h@w{\h@a+180}\h@w{\h@a+270}\S\KK{.!30!black}\O(1,.12){.11}\F}%
+\fancyqr@dr@fig{cs}{chest}{\fancyqr@chest@chance}{.00./0xx0/.00.}1{}{%
+   \KK{.!35!brown!62!black}\B(.1,.03)(1.9,.56)\F\KK{.!35!brown!80!black}\M(.1,.56)\C(.1,1.1)(1.9,1.1)(1.9,.56)\Z\F
+   \KK{.!30!black}\T{.06}\M(.1,.56)\L(1.9,.56)\S\B(.36,.03)(.5,.88)\B(1.5,.03)(1.64,.88)\F
+   \KK{yellow!70!orange!92!black}\O(.46,.2){.05}\O(1.56,.2){.05}\B(.86,.36)(1.14,.66)\F\KK{.!15!black}\O(1,.54){.05}\B(.975,.42)(1.025,.54)\F}%
+\fancyqr@dr@fig{cs}{shield}{\fancyqr@shield@chance}{.0./0x0/.0.}4{%
+      \def\h@m{\ifcase\fancyqr@dr@v\space red!62!black\or blue!55!black\or green!40!black\else violet!70!black\fi}}{%
+   \KK{.!40!black}\T{.07}\R\M(.06,.06)\L(.94,.94)\M(.94,.06)\L(.06,.94)\M(.04,.24)\L(.24,.04)\M(.96,.24)\L(.76,.04)\S
+   \KK{.!55!\h@m}\M(.5,.94)\C(.36,.86)(.24,.84)(.14,.84)\C(.12,.4)(.24,.14)(.5,.03)\C(.76,.14)(.88,.4)(.86,.84)\C(.76,.84)(.64,.86)(.5,.94)\Z\F
+   \KK{yellow!70!orange!92!black}\T{.045}\M(.5,.94)\C(.36,.86)(.24,.84)(.14,.84)\C(.12,.4)(.24,.14)(.5,.03)\C(.76,.14)(.88,.4)(.86,.84)\C(.76,.84)(.64,.86)(.5,.94)\Z\S
+   \T{.07}\M(.5,.24)\L(.5,.72)\M(.32,.54)\L(.68,.54)\S}%
+\FancyQrSince{2.5}%
 \FancyQrFigure{keep}{\fancyqr@keep@chance}{00/xx/xx}{\fancyqr@cs@blk{2}{2}\fancyqr@cs@gate{.72}{1.28}{-1}{-.2}}%
 % the packed earth of a courtyard runs on under a dark module (#1 row, #2
 % column), a quarter at a time: where a module next to that quarter is in a
@@ -1015,8 +1041,8 @@
 \FancyQrFigure{house}{\fancyqr@house@chance}{0000/0xx0}{%
    \fancyqr@cs@hbase01\j\put(1,0){\fancyqr@cs@hbase10{\j+1}}%
    {\fancyqr@cs@mortar\fancyqr@cs@rq{1.3}{.6}{1.44}{.95}0\fancyqr@cs@rq{1.27}{.93}{1.47}{.98}{.015}\fillpath}%
-   {\fancyqr@cs@roof\moveto(-.03,.42)\lineto(2.03,.42)\lineto(2.03,.5)\lineto(1.68,.84)\lineto(.32,.84)\lineto(-.03,.5)\closepath\fillpath
-    \fancyqr@cs@roofs\moveto(1,.42)\lineto(2.03,.42)\lineto(2.03,.5)\lineto(1.68,.84)\lineto(1,.84)\closepath\fillpath}%
+   {\fancyqr@cs@roof\moveto(0,.42)\lineto(2,.42)\lineto(2,.5)\lineto(1.68,.84)\lineto(.32,.84)\lineto(0,.5)\closepath\fillpath
+    \fancyqr@cs@roofs\moveto(1,.42)\lineto(2,.42)\lineto(2,.5)\lineto(1.68,.84)\lineto(1,.84)\closepath\fillpath}%
    \fancyqr@cs@gate{.3}{.58}{0}{.37}\fancyqr@cs@arch{1.6}{1.78}{.12}{.34}}%
 % what the style draws besides figures; the princess is rare, at most one per code
 % the pale land and water in strong colors where an extra is on display
