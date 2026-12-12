@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fancyqr: QR codes drawn by LaTeX</title>
+<meta name="description" content="Configure a QR code of the LaTeX package fancyqr and download it as PDF, SVG or PNG.">
+<link rel="icon" href="thumbs/rounded.png">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>fancy<em>qr</em></h1>
+  <p>QR codes drawn by LaTeX.</p>
+</header>
+<form>
+  <section aria-label="Options">
+    <label>Text <textarea name="text" rows="2" maxlength="1200" required spellcheck="false" autocomplete="off">https://example.org</textarea></label>
+    <fieldset id="styles"><legend>Style</legend></fieldset>
+    <div class="row">
+      <label>Error correction
+        <select name="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
+      <label>Quiet zone
+        <select name="zone"><option value="padding">yes</option><option value="tight">no</option></select></label>
+      <div class="seed">
+        <label>Seed <input name="seed" type="number" min="0" step="1" placeholder="random"></label>
+        <button type="button" id="random" aria-label="Random seed">Roll</button>
+      </div>
+    </div>
+    <div class="check">
+      <label><input type="checkbox" name="gradient"> Own gradient</label>
+      <input type="color" name="left" value="#7a1f3d" aria-label="First gradient color">
+      <input type="color" name="right" value="#3b0f24" aria-label="Second gradient color">
+    </div>
+    <label>More options <input name="more" placeholder="finder=circle,add=snow" spellcheck="false" autocomplete="off" aria-describedby="more"></label>
+    <small id="more">Any key of <code>\fancyqr</code>, see the <a href="fancyqr-doc.pdf">manual</a>.</small>
+  </section>
+  <section aria-label="Result">
+    <div id="stage"><img id="preview" alt="Compiled QR code" hidden></div>
+    <button id="compile">Compile</button>
+    <small>Text and options go to the third-party service latex.ytotech.com, so do not enter secrets.</small>
+    <p id="status" role="status"></p>
+    <div class="row">
+      <a download="fancyqr.pdf">PDF</a><a download="fancyqr.svg">SVG</a><a download="fancyqr.png">PNG</a>
+      <button type="button" id="copy">Copy LaTeX</button>
+    </div>
+    <pre id="source" tabindex="0" aria-label="LaTeX source"></pre>
+  </section>
+</form>
+<footer>
+  <a href="fancyqr-doc.pdf">Manual</a>
+  <a href="https://ctan.org/pkg/fancyqr">CTAN</a>
+  <a href="https://github.com/EagleoutIce/fancyqr">GitHub</a>
+</footer>
+</body>
+</html>
