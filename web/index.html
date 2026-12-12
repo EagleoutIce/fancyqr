@@ -14,7 +14,7 @@
   <h1>fancy<em>qr</em></h1>
   <p>QR codes drawn by LaTeX.</p>
 </header>
-<form>
+<form autocomplete="off">
   <section aria-label="Options">
     <label>Text <textarea name="text" rows="2" maxlength="1200" required spellcheck="false" autocomplete="off">https://example.org</textarea></label>
     <fieldset id="styles"><legend>Style <button type="button" id="roll" title="Random style, seed and colors">Roll</button></legend></fieldset>
@@ -46,7 +46,7 @@
   <section aria-label="Result">
     <div id="stage"><img id="preview" alt="Compiled QR code"></div>
     <p id="status" role="status"></p>
-    <label><input type="checkbox" name="auto" checked> Autocompile</label>
+    <label class="switch"><input type="checkbox" role="switch" name="auto" checked> Autocompile</label>
     <button id="compile">Compile</button>
     <div class="row">
       <a download="fancyqr.pdf">PDF</a><a download="fancyqr.svg">SVG</a><a download="fancyqr.png">PNG</a>
