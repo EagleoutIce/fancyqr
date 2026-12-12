@@ -1,0 +1,17 @@
+% \patterns{style}: a page for every figure, and "style":[[figures],[extras]] in names.txt
+\makeatletter
+\newwrite\names\immediate\openout\names=names.txt
+\newwrite\pages\immediate\openout\pages=pages.txt
+\def\list{}
+\def\name#1{\edef\@tempa{#1}\expandafter\name@\@tempa/\@nil}
+\def\name@#1/#2\@nil{\def\base{#1}}
+\def\patterns#1{\FancyQrLoad{#1}\let\figs\@empty\let\exts\@empty\FancyQrFigureModule=3mm
+   \def\fancyqr@fig@item##1##2{\name{##2}%
+      \ifcsname seen@#1@\base\endcsname\else\global\expandafter\let\csname seen@#1@\base\endcsname\relax
+         \edef\figs{\figs\ifx\figs\@empty\else,\fi"\base"}\immediate\write\pages{#1:\base}\page{\FancyQrShowFigure{##2}}\fi}%
+   \fancyqr@figures
+   \ifdefined\fancyqr@extras\@for\e:=\fancyqr@extras\do{\name\e
+      \ifcsname seen@#1@+\base\endcsname\else\global\expandafter\let\csname seen@#1@+\base\endcsname\relax
+         \edef\exts{\exts\ifx\exts\@empty\else,\fi"\base"}\fi}\fi
+   \xdef\list{\list"#1":[[\figs],[\exts]],}\FancyQrLoadDefault}
+\makeatother

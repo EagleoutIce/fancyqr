@@ -1,7 +1,8 @@
 import { check, compile, latexSource, local, optionKeys, packageFiles, pause, valuesOf, type Image, type Options } from './tex.ts';
 import { pdfToSvg } from './svg.ts';
 
-declare const STYLES: string[]; // set by build.sh
+declare const PATTERNS: Record<string, [figures: string[], extras: string[]]>; // set by build.sh
+const STYLES = Object.keys(PATTERNS);
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const form = $<HTMLFormElement>('form');
@@ -48,21 +49,83 @@ const load = (name: string) => texts.get(name) ?? texts.set(name, fetch('tex/' +
 function refresh(event?: Event) {
   for (const part of document.querySelectorAll<HTMLFieldSetElement>('[data-for]'))
     part.hidden = part.disabled = part.dataset.for === 'image' ? !image : part.dataset.for !== field('colors').value;
+  showPatterns(field('style').value);
+  readPatterns();
   const o = options();
   $('#source').textContent = latexSource(o, image);
   saveState(o);
-  suggest(o.more);
   clearTimeout(timer);
   if (!o.auto) timer = window.setTimeout(run, (event?.target as HTMLInputElement)?.matches?.('textarea, [type=number], [name=more]') ? 300 : 30);
 }
 
-// completes the option or the value after the last comma
-function suggest(more: string) {
-  const [, before, key, value] = /^(.*?)([^,{}=]*)(=[^,{}]*)?$/s.exec(more)!;
-  const start = before + key.match(/^\s*/)![0];
-  const found = value === undefined ? keys : valuesOf(key.trim(), STYLES).map((v) => `${key.trim()}=${v}`);
-  $('#keys').replaceChildren(...found.map((text) => new Option('', start + text)));
+// the patterns of the style with a switch for each; the fields hold those that are off, * for all
+let shown: string | undefined;
+function showPatterns(style: string) {
+  if (shown === style) return;
+  if (shown !== undefined) field('nofigures').value = field('noextras').value = '';
+  shown = style;
+  const box = (kind: string, icon: boolean) => (name: string) => {
+    const off = field(kind).value.split(',');
+    return `<label title="${name}"><input type="checkbox" value="${name}" data-kind="${kind}"${off.includes(name) || off[0] === '*' ? '' : ' checked'}>` +
+      `${icon ? `<img src="thumbs/${style}-${name}.png" alt="" loading="lazy">` : ''}${name}</label>`;
+  };
+  const [figures, extras] = PATTERNS[style];
+  $('#patterns').hidden = !figures.length && !extras.length;
+  $('#patterns section').innerHTML = `<div>${figures.map(box('nofigures', true)).join('')}</div><p>${extras.map(box('noextras', false)).join('')}</p>`;
 }
+
+function readPatterns() {
+  let off = 0;
+  for (const kind of ['nofigures', 'noextras']) {
+    const boxes = [...document.querySelectorAll<HTMLInputElement>(`[data-kind=${kind}]`)], without = boxes.filter((box) => !box.checked);
+    field(kind).value = without.length && without.length === boxes.length ? '*' : without.map((box) => box.value).join(',');
+    off += without.length;
+  }
+  $('#patterns summary').textContent = `Patterns${off ? ` (${off} off)` : ''}`;
+}
+
+// completes the option or the value after the last comma
+const menu = $('#keys');
+let chosen = -1;
+function suggest(open = true) {
+  const input = field('more');
+  const [, before, key, value] = /^(.*?)([^,{}=]*)(=[^,{}]*)?$/s.exec(input.value)!;
+  const typed = (value?.slice(1) ?? key).trim().toLowerCase();
+  const all = value === undefined ? keys : valuesOf(key.trim(), STYLES);
+  const found = all.filter((text) => text.includes(typed) && text !== typed).sort((a, b) => +b.startsWith(typed) - +a.startsWith(typed));
+  const start = before + key.match(/^\s*/)![0] + (value === undefined ? '' : `${key.trim()}=`);
+  menu.replaceChildren(...found.map((text) => {
+    const item = document.createElement('li');
+    item.role = 'option';
+    const at = text.indexOf(typed), mark = document.createElement('b');
+    mark.textContent = typed;
+    item.append(text.slice(0, at), mark, text.slice(at + typed.length));
+    item.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      input.value = start + text + (value === undefined ? '=' : '');
+      refresh();
+      suggest();
+    });
+    return item;
+  }));
+  chosen = -1;
+  menu.hidden = !open || !found.length;
+  input.ariaExpanded = String(!menu.hidden);
+}
+field('more').addEventListener('input', () => suggest());
+field('more').addEventListener('focus', () => suggest());
+field('more').addEventListener('blur', () => suggest(false));
+field('more').addEventListener('keydown', (event) => {
+  const items = [...menu.children] as HTMLElement[];
+  if (event.key === 'Escape') return suggest(false);
+  if (menu.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') chosen = (chosen + (event.key === 'ArrowDown' ? 1 : items.length - +(chosen >= 0))) % items.length;
+  else if ((event.key === 'Enter' || event.key === 'Tab') && chosen >= 0) items[chosen].dispatchEvent(new Event('pointerdown'));
+  else return;
+  event.preventDefault();
+  items.forEach((item, i) => item.ariaSelected = String(i === chosen));
+  items[chosen]?.scrollIntoView({ block: 'nearest' });
+});
 
 function offer(type: string, blob: Blob) {
   const link = $<HTMLAnchorElement>(`a[download$=${type}]`);
@@ -140,6 +203,11 @@ field('style').value = 'default';
 loadState();
 $('small').hidden = local;
 form.addEventListener('input', refresh);
+$('#patterns').addEventListener('click', ({ target }) => {
+  if (!(target instanceof HTMLButtonElement)) return;
+  for (const box of document.querySelectorAll<HTMLInputElement>('[data-kind]')) box.checked = target.textContent === 'All';
+  refresh();
+});
 form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
 $('#reseed').addEventListener('click', () => { field('seed').value = String(random(10000)); refresh(); });
 $('#roll').addEventListener('click', () => {

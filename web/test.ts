@@ -60,6 +60,7 @@ test('senseless options are found before the compiler runs', () => {
     assert.equal(error(fine), undefined, fine);
   assert.match(error('findr core=star')!, /Did you mean “finder core”/);
   assert.match(error('add={snow')!, /braces/);
+  assert.match(error('size=2cm,add=')!, /add needs a value, such as snow/);
   assert.match(error('add={snow,lava}')!, /lava/);
   assert.match(error('rounding=7')!, /from 0 to 0.5/);
   assert.match(error('size=900cm')!, /between/);

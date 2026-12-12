@@ -23,7 +23,7 @@
         <select name="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
       <label>Quiet zone
         <select name="zone"><option value="padding">yes</option><option value="tight">no</option></select></label>
-      <label>Seed <input name="seed" type="number" min="0" max="999999" step="1" placeholder="random"></label>
+      <label>Seed <input name="seed" inputmode="numeric" type="number" min="0" max="999999" step="1" placeholder="random"></label>
       <button type="button" id="reseed">New seed</button>
     </div>
     <div class="row">
@@ -40,8 +40,12 @@
       <label>Image in the center <input type="file" name="image" accept="image/*"></label>
       <fieldset class="row" data-for="image"><label>Image size <input type="range" name="imagesize" min="10" max="40" value="25"></label></fieldset>
     </div>
-    <label>More options <input name="more" list="keys" placeholder="finder=circle,add=snow" spellcheck="false" autocomplete="off"></label>
-    <datalist id="keys"></datalist>
+    <details id="patterns"><summary></summary><button type="button">All</button> <button type="button">None</button><section></section></details>
+    <input type="hidden" name="nofigures"><input type="hidden" name="noextras">
+    <div id="more">
+      <label>More options <input name="more" role="combobox" aria-controls="keys" aria-expanded="false" placeholder="finder=circle,add=snow" spellcheck="false" autocapitalize="off"></label>
+      <ul id="keys" role="listbox" hidden></ul>
+    </div>
   </section>
   <section aria-label="Result">
     <div id="stage"><img id="preview" alt="Compiled QR code"></div>

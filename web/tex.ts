@@ -28,7 +28,7 @@ const pair = (option: string) => {
 // the options of the package, without those that make no sense on the page
 export const optionKeys = (sty: string) => ['version', 'height', ...Array.from(
   sty.matchAll(/\\define@(?:bool)?key\{fancyqr\}(?:\[[^\]]*\])?\{([^}]+)\}/g), (m) => m[1])]
-  .filter((key) => !/^(persist|cache|externalize.*|image|style|seed|compensate)$/.test(key)).sort();
+  .filter((key) => !/^(persist|cache|externalize.*|image|style|seed|compensate|(no )?(figures|extras))$/.test(key)).sort();
 
 const COLORS = ['black', 'blue', 'brown', 'darkgray', 'gray', 'green!50!black', 'olive', 'orange', 'purple', 'red', 'teal', 'violet'];
 export function valuesOf(key: string, styles: string[]): string[] {
@@ -60,12 +60,14 @@ export function check(o: Options, keys: string[], styles: string[], image?: Imag
   if (/[\\%$&#^~_]/.test(o.more)) return { error: 'More options: no TeX commands or special characters.' };
   const options = splitOptions(o.more);
   if (!options) return { error: 'More options: the braces do not match.' };
-  for (const [key, value] of options.map(pair)) {
+  for (const option of options) {
+    const [key, value] = pair(option);
     if (key === 'style' || key === 'seed' || key === 'level') return { error: `Set the ${key} with its own field.` };
     if (!keys.includes(key) && key !== 'tight' && key !== 'padding') {
       const near = keys.find((k) => k.startsWith(key.slice(0, 3)) || k.includes(key));
       return { error: `There is no option “${key}”.${near ? ` Did you mean “${near}”?` : ''}` };
     }
+    if (/=\s*$/.test(option)) return { error: `${key} needs a value${valuesOf(key, styles).length ? ', such as ' + valuesOf(key, styles).slice(0, 4).join(', ') : ''}.` };
     const allowed = /color|background/.test(key) ? [] : valuesOf(key, styles);
     for (const v of key === 'add' ? value.split(',').map((s) => s.trim()) : [value])
       if (v && allowed.length && !allowed.includes(v) && !styles.includes(v)) return { error: `${key}: “${v}” is not one of ${allowed.join(', ')}.` };
@@ -91,6 +93,8 @@ export function latexSource(o: Options, image?: Image): string {
     o.left && `l color=fqleft,r color=fqright${o.angle && o.angle !== '135' ? `,gradient angle=${o.angle}` : ''}`,
     o.single && 'color=fqcolor',
     o.zone,
+    o.nofigures && `no figures=${o.nofigures.includes(',') ? `{${o.nofigures}}` : o.nofigures}`,
+    o.noextras && `no extras=${o.noextras.includes(',') ? `{${o.noextras}}` : o.noextras}`,
     image && `image={\\includegraphics[width=${+width.toFixed(3)}cm]{image.png}}`,
     o.more?.trim(),
   ].filter(Boolean).join(',');
