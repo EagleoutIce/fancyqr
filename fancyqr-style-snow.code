@@ -140,7 +140,7 @@
 % now and then a pale snowflake in a free white module between the tiles (white
 % above it, so no icicle hangs into it), by the place
 \def\fancyqr@snow@nm{snow}%
-% woolly hats, penguins and mittens, in this style alone
+% woolly hats, penguins (large and small) and mittens, in this style alone
 \ifx\fancyqr@loaded@style\fancyqr@snow@nm
 \@ifundefined{fancyqr@beanie@chance}{\def\fancyqr@beanie@chance{.35}}{}%
 \@ifundefined{fancyqr@penguin@chance}{\def\fancyqr@penguin@chance{.5}}{}%
@@ -152,17 +152,28 @@
 \def\fancyqr@snow@wool{\def\h@m{\ifcase\fancyqr@dr@v\space red\or blue\else pine\fi}}%
 \fancyqr@dr@fig{snow}{beanie}{\fancyqr@beanie@chance}{xx/xx}3{\fancyqr@snow@wool}{%
    \K\h@m\M(.2,-.5)\C(.14,.36)(.5,.66)(1,.66)\C(1.5,.66)(1.86,.36)(1.8,-.5)\Z\F
-   \KK{white}\T{.09}\R\M(.3,-.1)\L(.5,.08)\L(.7,-.1)\L(.9,.08)\L(1.1,-.1)\L(1.3,.08)\L(1.5,-.1)\L(1.7,.08)\S
+   \KK{white}\T{.09}\R\M(.4,-.08)\L(.6,.1)\L(.8,-.08)\L(1,.1)\L(1.2,-.08)\L(1.4,.1)\L(1.6,-.08)\S
    \K{\h@m!55!black}\M(.2,-.42)\L(1.8,-.42)\C(2,-.42)(2,-.94)(1.8,-.94)\L(.2,-.94)\C(0,-.94)(0,-.42)(.2,-.42)\Z\F
    \K{\h@m}\T{.05}\M(.4,-.5)\L(.4,-.86)\M(.7,-.5)\L(.7,-.86)\M(1,-.5)\L(1,-.86)\M(1.3,-.5)\L(1.3,-.86)\M(1.6,-.5)\L(1.6,-.86)\S
    \K{\h@m!70!black}\O(1,.7){.26}\F}%
-\fancyqr@dr@fig{snow}{penguin}{\fancyqr@penguin@chance}{.0./0x0/0x0/.0.}1{}{%
-   \K{beak}\E(.32,-.9){.2}{.07}\E(.68,-.9){.2}{.07}\F
-   \K{coal}\M(.5,.96)\C(.86,.96)(.88,.6)(.86,.3)\C(1.02,0)(1,-.5)(.92,-.62)\C(.86,-.8)(.7,-.88)(.5,-.88)\C(.3,-.88)(.14,-.8)(.08,-.62)%
-   \C(0,-.5)(-.02,0)(.14,.3)\C(.12,.6)(.14,.96)(.5,.96)\Z\F
-   \KK{white}\M(.36,-.12)\C(.2,-.4)(.26,-.74)(.5,-.76)\C(.74,-.74)(.8,-.4)(.64,-.12)\C(.56,-.2)(.44,-.2)(.36,-.12)\Z\O(.34,.66){.09}\O(.66,.66){.09}\F
-   \K{coal}\O(.36,.65){.045}\O(.64,.65){.045}\O(.5,-.4){.12}\F\K{beak}\M(.39,.56)\L(.61,.56)\L(.5,.42)\Z\F
-   \K{red}\T{.18}\R\M(.23,.21)\L(.77,.21)\S\M(.62,.2)\L(.84,.2)\L(.84,-.2)\L(.73,-.14)\L(.62,-.2)\Z\F}%
+% a round penguin in a block of 2 x 3, with a scarf; the small one, at half the
+% size \h@s, has a hat and a heart
+\def\fancyqr@snow@pingu{%
+   \K{beak}\E(.64,-1.85){.3}{.11}\F\E(1.36,-1.85){.3}{.11}\F
+   \K{coal}\M(.4,-.05)\C(.1,-.3)(-.05,-.8)(.06,-1.12)\C(.1,-1.23)(.2,-1.2)(.27,-1.11)\C(.42,-.9)(.5,-.7)(.5,-.4)\Z\F\M(1.6,-.05)\C(1.9,-.3)(2.05,-.8)(1.94,-1.12)\C(1.9,-1.23)(1.8,-1.2)(1.73,-1.11)\C(1.58,-.9)(1.5,-.7)(1.5,-.4)\Z\F
+   \M(1,.95)\C(1.46,.95)(1.68,.66)(1.68,.28)\C(1.68,-.1)(1.82,-.5)(1.82,-1)\C(1.82,-1.55)(1.5,-1.82)(1,-1.82)%
+   \C(.5,-1.82)(.18,-1.55)(.18,-1)\C(.18,-.5)(.32,-.1)(.32,.28)\C(.32,.66)(.54,.95)(1,.95)\Z\F
+   \KK{white}\E(1,-1.06){.56}{.66}\F\E(.79,.36){.24}{.33}\F\E(1.21,.36){.24}{.33}\F\E(1,.13){.42}{.2}\F
+   \K{coal}\E(.81,.38){.1}{.13}\F\E(1.19,.38){.1}{.13}\F\KK{white}\O(.84,.43){.035}\F\O(1.22,.43){.035}\F
+   \K{red!35!white}\E(.67,.15){.075}{.05}\F\E(1.33,.15){.075}{.05}\F
+   \K{beak}\M(.84,.2)\C(.9,.31)(1.1,.31)(1.16,.2)\C(1.1,.06)(1.04,.02)(1,.02)\C(.96,.02)(.9,.06)(.84,.2)\Z\F}%
+\fancyqr@dr@fig{snow}{bigpenguin}{\fancyqr@penguin@chance}{xx/xx/xx}3{\fancyqr@snow@wool}{%
+   \fancyqr@snow@pingu\K{\h@m!70!black}\T{.25}\R\M(1.36,-.22)\L(1.44,-.68)\S
+   \K\h@m\T{.25}\R\M(.43,-.13)\C(.75,-.27)(1.25,-.27)(1.57,-.13)\S}%
+\fancyqr@dr@fig{snow}{penguin}{\fancyqr@penguin@chance}{.0./0x0/0x0/.0.}3{\fancyqr@snow@wool\fancyqr@dr@map{.5}00{.5}00}{%
+   \fancyqr@snow@pingu
+   \K\h@m\M(.42,.7)\C(.42,1.5)(1.58,1.5)(1.58,.7)\Z\F\K{\h@m!60!black}\T{.12}\R\M(.42,.72)\L(1.58,.72)\S\K{\h@m!70!white}\O(1,1.6){.19}\F
+   \K{red}\M(1,-1.42)\C(.4,-1.02)(.6,-.62)(.82,-.62)\C(.93,-.62)(1,-.72)(1,-.78)\C(1,-.72)(1.07,-.62)(1.18,-.62)\C(1.4,-.62)(1.6,-1.02)(1,-1.42)\Z\F}%
 \fancyqr@dr@fig{snow}{mitten}{\fancyqr@mitten@chance}{.0./0x0/.0.}6{\ifnum\fancyqr@dr@v>2 \fancyqr@dr@mirror1\fi
       \def\h@m{\ifcase\fancyqr@dr@v\space red\or blue\or pine\or red\or blue\else pine\fi}}{%
    \K\h@m\M(.3,.2)\L(.3,.68)\C(.3,.99)(.74,.99)(.74,.68)\L(.74,.2)\Z\F

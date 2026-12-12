@@ -661,7 +661,7 @@
 % one and . for any, e.g. 0x0/0x0/0x0 is a vertical bar of three with white on
 % both sides. Before the modules are drawn, the bigger figures first, a figure
 % takes every position from the top left where its pattern fits and a hash of
-% the position (the same for every seed) is below the chance; it never covers a
+% the position (and the seed, if the option is set) is below the chance; it never covers a
 % finder or alignment pattern, the hidden center or another figure. The starred
 % form only takes positions on a grid of its size. A tile wrapped in
 % \FancyQrFigureTile{tile} draws code at the first x of a figure, offset so that
@@ -761,7 +761,12 @@
 \def\FancyQrFigureAt#1#2{\ifcsname fancyqr@F@#1@#2\endcsname
    \expandafter\expandafter\expandafter\@firstoftwo\csname fancyqr@F@#1@#2\endcsname\fi}
 % the position hash, #1 salt (the number of the figure), #2 row, #3 column
-\def\fancyqr@fig@hash#1#2#3{\numexpr\fancyqr@fig@mod{(#2*#2*7+#3*31+#2*#3*17+#1*53+11)}\relax}
+\def\fancyqr@fig@hash#1#2#3{\numexpr\fancyqr@fig@mod{(#2*#2*7+#3*31+#2*#3*17+#1*53+11\fancyqr@seed@add{#2}{#3})}\relax}
+\def\fancyqr@seed@add#1#2{}\def\fancyqr@seed@{}
+% the key seed moves the hash by its digits, each place by another amount
+\def\fancyqr@seed@mix#1{\edef\fancyqr@seed@{\the\numexpr#1\relax}%
+   \edef\fancyqr@seed@add##1##2{+\fpeval{abs(#1)-100*trunc(abs(#1)/100)}*37+(##1)*\fpeval{trunc(abs(#1)*.37)-100*trunc(abs(#1)*.0037)}%
+      +(##2)*\fpeval{trunc(abs(#1)*.73)-100*trunc(abs(#1)*.0073)}}}
 \def\fancyqr@fig@mod#1{(#1-100*((#1-50)/100))}
 % every code: block the patterns and the hidden center, then place the figures
 \def\fancyqr@fig@scan{%
@@ -826,7 +831,7 @@
       \advance\fancyqr@fig@r\@ne}}
 % figures={a,b*} keeps only the figures named (all, none), no figures={...}
 % drops some, figure chance={a=.5,...} overrides chances; a name ending in *
-% stands for every name it starts. extras and no extras do the same for what a
+% stands for every name it starts, and a name also for its variants (name/variant). extras and no extras do the same for what a
 % style draws besides figures, see \FancyQrExtra
 \def\fancyqr@fig@only{}\def\fancyqr@fig@off{}\def\fancyqr@fig@chs{}\def\fancyqr@ex@only{}\def\fancyqr@ex@off{}
 \def\fancyqr@sel#1#2{\def\@tempa{#2}\def\@tempb{all}\ifx\@tempa\@tempb\def#1{}\else
@@ -840,7 +845,8 @@
 \def\fancyqr@fig@in#1#2{\in@false\@for\@tempa:=#2\do{\ifin@\else
    \edef\@tempa{\expandafter\fancyqr@zap\expandafter{\@tempa}}\fancyqr@fig@match#1\@nil\fi}}
 \def\fancyqr@fig@match#1\@nil{\edef\@tempb{\expandafter\fancyqr@fig@star\@tempa*\@nil}%
-   \ifx\@tempb\@tempa\edef\@tempb{#1}\ifx\@tempb\@tempa\in@true\fi
+   \ifx\@tempb\@tempa\edef\@tempb{#1}\ifx\@tempb\@tempa\in@true\else
+      \edef\@tempc{\noexpand\in@{\relax\@tempa/}{\relax#1}}\@tempc\fi
    \else\edef\@tempc{\noexpand\in@{\relax\@tempb}{\relax#1}}\@tempc\fi}
 \def\fancyqr@fig@star#1*#2\@nil{#1}
 \def\fancyqr@zap#1{\zap@space#1 \@empty}
@@ -1297,7 +1303,7 @@
       \fancyqr@background|\fancyqr@bg@radius|\fancyqr@bg@margin|\fancyqr@rounding@factor|\fancyqr@inner@factor|
       \fancy@qr@donotprint@center@x|\fancy@qr@donotprint@center@y|\fancy@qr@donotprint@center@r|
       \if@fancyqr@image@\the\wd\fancyqr@imgbox/\the\ht\fancyqr@imgbox/\the\dp\fancyqr@imgbox\fi|
-      \fancyqr@fig@only|\fancyqr@fig@off|\fancyqr@fig@chs|\fancyqr@fig@at@|\fancyqr@ex@only|\fancyqr@ex@off|\iffancyqr@faint@ f\fi|\fancyqr@stylestate}}%
+      \fancyqr@fig@only|\fancyqr@fig@off|\fancyqr@fig@chs|\fancyqr@fig@at@|\fancyqr@ex@only|\fancyqr@ex@off|\fancyqr@seed@|\iffancyqr@faint@ f\fi|\fancyqr@stylestate}}%
    \let\fancyqr@key\fancyqr@chain}
 % a code is drawn the same however often its record is used: the random numbers
 % after it only depend on its key
@@ -1526,7 +1532,7 @@
    \else\PackageError{fancyqr}{Unknown alignment `#1'}%
       {Use alignment=finder, alignment=inherit or alignment=hide.}\fi\fi\fi
    \fancyqr@finder@update}
-\define@key{fancyqr}{seed}{\FancyQrSeed{#1}}
+\define@key{fancyqr}{seed}{\FancyQrSeed{#1}\fancyqr@seed@mix{#1}}
 % a style for this code alone; the other options still override it
 \define@key{fancyqr}{style}{\ifx\fancyqr@style@req\relax\def\fancyqr@style@req{#1}\fi}
 \let\fancyqr@style@req\relax
