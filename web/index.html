@@ -17,35 +17,43 @@
 <form>
   <section aria-label="Options">
     <label>Text <textarea name="text" rows="2" maxlength="1200" required spellcheck="false" autocomplete="off">https://example.org</textarea></label>
-    <fieldset id="styles"><legend>Style</legend></fieldset>
+    <fieldset id="styles"><legend>Style <button type="button" id="roll" title="Random style, seed and colors">Roll</button></legend></fieldset>
     <div class="row">
       <label>Error correction
         <select name="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
       <label>Quiet zone
         <select name="zone"><option value="padding">yes</option><option value="tight">no</option></select></label>
-      <div class="seed">
-        <label>Seed <input name="seed" type="number" min="0" step="1" placeholder="random"></label>
-        <button type="button" id="random" aria-label="Random seed">Roll</button>
-      </div>
+      <label>Seed <input name="seed" type="number" min="0" max="999999" step="1" placeholder="random"></label>
+      <button type="button" id="reseed">New seed</button>
     </div>
-    <div class="check">
-      <label><input type="checkbox" name="gradient"> Own gradient</label>
-      <input type="color" name="left" value="#7a1f3d" aria-label="First gradient color">
-      <input type="color" name="right" value="#3b0f24" aria-label="Second gradient color">
+    <div class="row">
+      <label>Colors
+        <select name="colors"><option value="">of the style</option><option value="gradient">gradient</option><option value="single">one color</option></select></label>
+      <fieldset class="row" data-for="gradient">
+        <input type="color" name="right" value="#7a1f3d" aria-label="First color, top left">
+        <input type="color" name="left" value="#1f3d7a" aria-label="Second color, bottom right">
+        <label>Angle <input type="range" name="angle" min="0" max="345" step="15" value="135"></label>
+      </fieldset>
+      <fieldset class="row" data-for="single"><input type="color" name="single" value="#22313f" aria-label="Color"></fieldset>
     </div>
-    <label>More options <input name="more" placeholder="finder=circle,add=snow" spellcheck="false" autocomplete="off" aria-describedby="more"></label>
-    <small id="more">Any key of <code>\fancyqr</code>, see the <a href="fancyqr-doc.pdf">manual</a>.</small>
+    <div class="row">
+      <label>Image in the center <input type="file" name="image" accept="image/*"></label>
+      <fieldset class="row" data-for="image"><label>Image size <input type="range" name="imagesize" min="10" max="40" value="25"></label></fieldset>
+    </div>
+    <label>More options <input name="more" list="keys" placeholder="finder=circle,add=snow" spellcheck="false" autocomplete="off"></label>
+    <datalist id="keys"></datalist>
   </section>
   <section aria-label="Result">
-    <div id="stage"><img id="preview" alt="Compiled QR code" hidden></div>
-    <button id="compile">Compile</button>
-    <small>Text and options go to the third-party service latex.ytotech.com, so do not enter secrets.</small>
+    <div id="stage"><img id="preview" alt="Compiled QR code"></div>
     <p id="status" role="status"></p>
+    <label><input type="checkbox" name="manual"> Compile only on click</label>
+    <button id="compile">Compile</button>
     <div class="row">
       <a download="fancyqr.pdf">PDF</a><a download="fancyqr.svg">SVG</a><a download="fancyqr.png">PNG</a>
       <button type="button" id="copy">Copy LaTeX</button>
     </div>
     <pre id="source" tabindex="0" aria-label="LaTeX source"></pre>
+    <small>Text, options and image go to the third-party service latex.ytotech.com as you type, so do not enter secrets.</small>
   </section>
 </form>
 <footer>

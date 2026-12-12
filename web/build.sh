@@ -10,8 +10,9 @@ for file in fancyqr-style-*.code; do file=${file#fancyqr-style-}; styles+=("${fi
 if [[ ! -f $thumbs/all.pdf || -n $(find . -maxdepth 1 \( -name '*.sty' -o -name '*.code' \) -newer $thumbs/all.pdf) ]]; then
   rm -rf $thumbs && mkdir -p $thumbs
   {
-    echo '\documentclass[border=0pt,multi=page]{standalone}\usepackage{fancyqr}\fancyqrset{persist=false}\begin{document}'
-    printf '\\begin{page}\\fancyqr[style=%s,seed=4,tight]{https://example.org}\\end{page}\n' "${styles[@]}"
+    echo '\documentclass{article}\usepackage{fancyqr}\fancyqrset{persist=false}\hoffset=-1in\voffset=-1in\begin{document}'
+    echo '\def\page#1{\setbox0\hbox{#1}\pdfpagewidth=\wd0\pdfpageheight=\ht0\shipout\box0}'
+    printf '\\page{\\fancyqr[style=%s,seed=4,tight]{https://example.org}}\n' "${styles[@]}"
     echo '\end{document}'
   } > $thumbs/all.tex
   TEXINPUTS="$PWD:" extra_mem_top=20000000 extra_mem_bot=20000000 \
@@ -30,7 +31,7 @@ if [[ -f fancyqr-doc.pdf ]]; then cp fancyqr-doc.pdf $site; fi
 touch $site/.nojekyll
 
 esbuild=(esbuild)
-command -v esbuild > /dev/null || esbuild=(npx -y esbuild)
+command -v esbuild > /dev/null || esbuild=(npx -y esbuild@0.28)
 "${esbuild[@]}" web/app.ts --bundle --minify --log-level=warning --outfile=$site/app.js \
   --define:STYLES="[$(printf '"%s",' "${styles[@]}" | sed 's/,$//')]"
 

@@ -9,7 +9,8 @@ const hex = (rgb: number[]) => '#' + rgb.map((v) => Math.round(v * 255).toString
 const gray = ([g]: number[]) => hex([g, g, g]);
 const cmyk = ([c, m, y, k]: number[]) => hex([c, m, y].map((v) => (1 - v) * (1 - k)));
 
-export function pdfToSvg(bytes: Uint8Array): string {
+// `image` takes the place of the images in the PDF
+export function pdfToSvg(bytes: Uint8Array, image?: string): string {
   const pdf = new TextDecoder('latin1').decode(bytes);
   const objects = new Map(Array.from(pdf.matchAll(/^(\d+) 0 obj\s([^]*?)\sendobj/gm), (m) => [m[1], m[2]]));
   const forms = new Map(Array.from(pdf.matchAll(/(\/Fm\d+) (\d+) 0 R/g), (m) => [m[1], m[2]]));
@@ -75,7 +76,13 @@ export function pdfToSvg(bytes: Uint8Array): string {
       RG: (v) => state.stroke = hex(v),
       k: (v) => state.fill = cmyk(v),
       K: (v) => state.stroke = cmyk(v),
-      Do: () => run(forms.get(args[0]), state.matrix, state),
+      Do: () => {
+        if (!args[0].startsWith('/Im') || !image) return run(forms.get(args[0]), state.matrix, state);
+        const [a, b, c, d, e, f] = state.matrix; // the image fills the unit square, its first row on top
+        svg += `${group && '</g>\n'}<image width="1" height="1" preserveAspectRatio="none" href="${image}"` +
+          ` transform="matrix(${[a, b, -c, -d, c + e, d + f].join(' ')})"/>\n`;
+        group = '';
+      },
     };
     for (const [token] of content.split('endstream')[0].matchAll(/\[[^\]]*\]|[^\s[\]]+/g)) {
       if (/^[-+.\d[/]/.test(token)) { args.push(token); continue; }
