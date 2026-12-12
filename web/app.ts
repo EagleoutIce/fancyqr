@@ -71,17 +71,19 @@ function showPatterns(style: string) {
   };
   const [figures, extras] = PATTERNS[style];
   $('#patterns').hidden = !figures.length && !extras.length;
-  $('#patterns section').innerHTML = `<div>${figures.map(box('nofigures', true)).join('')}</div><p>${extras.map(box('noextras', false)).join('')}</p>`;
+  $('#hint').hidden = !$('#patterns').hidden;
+  $('#patterns section').innerHTML = `<div>${figures.map(box('nofigures', true)).join('')}</div>${extras.length ? `<h3>Decorations</h3><div class="extras">${extras.map(box('noextras', false)).join('')}</div>` : ''}`;
 }
 
 function readPatterns() {
-  let off = 0;
+  let off = 0, all = 0;
   for (const kind of ['nofigures', 'noextras']) {
     const boxes = [...document.querySelectorAll<HTMLInputElement>(`[data-kind=${kind}]`)], without = boxes.filter((box) => !box.checked);
     field(kind).value = without.length && without.length === boxes.length ? '*' : without.map((box) => box.value).join(',');
     off += without.length;
+    all += boxes.length;
   }
-  $('#patterns summary').textContent = `Patterns${off ? ` (${off} off)` : ''}`;
+  $('#patterns summary').textContent = `Patterns of ${shown}: ${all - off} of ${all} on`;
 }
 
 // completes the option or the value after the last comma
@@ -201,7 +203,8 @@ $('#styles').innerHTML += STYLES.map((name) =>
   `<label><input type="radio" name="style" value="${name}"><img src="thumbs/${name}.png" alt="">${name}</label>`).join('');
 field('style').value = 'default';
 loadState();
-$('small').hidden = local;
+$('#privacy').hidden = local;
+$('#hint').textContent = `Pick ${STYLES.filter((style) => PATTERNS[style][0].length).join(', ')} to choose which patterns appear.`;
 form.addEventListener('input', refresh);
 $('#patterns').addEventListener('click', ({ target }) => {
   if (!(target instanceof HTMLButtonElement)) return;

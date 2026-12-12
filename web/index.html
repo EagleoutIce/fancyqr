@@ -18,6 +18,10 @@
   <section aria-label="Options">
     <label>Text <textarea name="text" rows="2" maxlength="1200" required spellcheck="false" autocomplete="off">https://example.org</textarea></label>
     <fieldset id="styles"><legend>Style <button type="button" id="roll" title="Random style, seed and colors">Roll</button></legend></fieldset>
+    <details id="patterns" open><summary></summary>
+      <p>Click a pattern to switch it on or off. <button type="button">All</button> <button type="button">None</button></p>
+      <section></section></details>
+    <small id="hint"></small>
     <div class="row">
       <label>Error correction
         <select name="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
@@ -40,7 +44,6 @@
       <label>Image in the center <input type="file" name="image" accept="image/*"></label>
       <fieldset class="row" data-for="image"><label>Image size <input type="range" name="imagesize" min="10" max="40" value="25"></label></fieldset>
     </div>
-    <details id="patterns"><summary></summary><button type="button">All</button> <button type="button">None</button><section></section></details>
     <input type="hidden" name="nofigures"><input type="hidden" name="noextras">
     <div id="more">
       <label>More options <input name="more" role="combobox" aria-controls="keys" aria-expanded="false" placeholder="finder=circle,add=snow" spellcheck="false" autocapitalize="off"></label>
@@ -57,7 +60,7 @@
       <button type="button" id="copy">Copy LaTeX</button>
     </div>
     <pre id="source" tabindex="0" aria-label="LaTeX source"></pre>
-    <small>Text, options and image go to the third-party service latex.ytotech.com as you type, so do not enter secrets.</small>
+    <small id="privacy">Text, options and image go to the third-party service latex.ytotech.com as you type, so do not enter secrets.</small>
   </section>
 </form>
 <footer>

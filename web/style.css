@@ -39,7 +39,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 #roll { margin-left: .4rem; padding: .1rem .6rem; }
 [type=checkbox] { width: 1.1rem; height: 1.1rem; vertical-align: -.15rem; accent-color: var(--wine); }
 a[download] { text-decoration: none; }
-#styles, #patterns div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr)); gap: .6rem; }
+#styles, #patterns section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr)); gap: .6rem; }
 #styles legend { margin-bottom: .4rem; }
 #styles label { position: relative; overflow: hidden; text-align: center; font-size: .78rem; line-height: 1.9; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: translate .12s, box-shadow .12s; }
 #styles label:hover { translate: 0 -2px; box-shadow: 0 4px 12px #0002; }
@@ -62,16 +62,24 @@ form > section[aria-label=Result] { background: none; border: 0; }
 .switch input::before { content: ''; display: block; width: 1.05rem; height: 1.05rem; margin: .15rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0004; transition: translate .15s; }
 .switch input:checked { background: var(--wine); }
 .switch input:checked::before { translate: 1.05rem 0; }
-#patterns summary { cursor: pointer; font-size: .9rem; }
-#patterns button { margin: .5rem 0; padding: .1rem .6rem; font-size: .85rem; }
-#patterns section { max-height: 20rem; overflow: auto; }
-#patterns p { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 0; }
-#patterns p label { padding: .2rem .7rem; font-size: .8rem; }
-#patterns label { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; padding: .3rem .1rem; font-size: .72rem; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; text-align: center; }
-#patterns label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: -2px; }
-#patterns label:not(:has(:checked)) { opacity: .4; text-decoration: line-through; }
+#patterns { padding: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+#patterns summary { cursor: pointer; font-weight: 600; }
+#patterns p { margin: .3rem 0 .6rem; font-size: .85rem; }
+#patterns button { padding: .1rem .7rem; background: var(--card); }
+#patterns section { max-height: 31rem; margin: 0 -.4rem; padding: .4rem; overflow: auto; }
+#patterns h3 { margin: .9rem 0 .4rem; font-size: .85rem; }
+#patterns section > .extras { display: flex; flex-wrap: wrap; }
+#patterns label { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; padding: .5rem .2rem .3rem; font-size: .78rem; background: var(--card); border: 2px solid var(--wine); border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; text-align: center; }
+#patterns .extras label { padding: .3rem 1.9rem .3rem .8rem; }
+#patterns label::after { content: '✓'; position: absolute; top: .2rem; right: .2rem; width: 1.2rem; height: 1.2rem; font: 700 .8rem/1.2rem system-ui, sans-serif; color: #fff; background: var(--wine); border-radius: 50%; }
+#patterns .extras label::after { top: calc(50% - .6rem); right: .4rem; }
+#patterns label:hover { box-shadow: 0 2px 10px #0003; }
+#patterns label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 1px; }
+#patterns label:not(:has(:checked)) { color: var(--muted); border: 2px dashed var(--line); }
+#patterns label:not(:has(:checked))::after { content: ''; background: var(--card); box-shadow: inset 0 0 0 2px var(--line); }
+#patterns label:not(:has(:checked)) img { opacity: .3; filter: grayscale(1); }
 #patterns input { position: absolute; opacity: 0; }
-#patterns img { height: 2.6rem; max-width: 90%; object-fit: contain; background: #fff; border-radius: 4px; }
+#patterns img { height: 3rem; max-width: 90%; object-fit: contain; background: #fff; border-radius: 4px; }
 #more { position: relative; }
 #keys { position: absolute; z-index: 2; inset: 100% 0 auto; max-height: 14rem; margin: .25rem 0 0; padding: .3rem; overflow: auto; list-style: none; font: var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0003; }
 #keys li { padding: .3rem .6rem; border-radius: 6px; cursor: pointer; }
