@@ -65,7 +65,6 @@
 \setkomafont{pageheadfoot}{\normalfont\small\color{gray}}
 \RedeclareSectionCommand[tocbeforeskip=2pt]{section}
 
-% ---------------------------------------------------------------- listings
 \colorlet{xlst@colors@lst@command}{purple}
 \newif\iffqnextcs
 \newcommand\csidstyle{\iffqnextcs\global\fqnextcsfalse\color{purple}\fi}
@@ -83,7 +82,6 @@
 \newtcblisting{example}{fqbox,listing side text,righthand width=4.2cm}
 \newtcblisting{code}{fqbox,listing only}
 
-% ------------------------------------------------- commands, keys and styles
 % every command and key links to the place that explains it, in the text and in
 % the listings
 \CodeLinkStyle{api}{\color{fqcmd}}
@@ -94,7 +92,7 @@
 % the names of figures and decorations link to the galleries, the first of a name wins
 \makeatletter
 % style names link to their samples, not to a figure or value of the same name
-\@for\@tempa:=default,rounded,flat,frame,dots,blobs,glitch,goo,glows,halloween,snow,castle,christmas\do{%
+\@for\@tempa:=default,rounded,flat,frame,dots,blobs,glitch,goo,glows,halloween,snow,castle,christmas,easter\do{%
    \global\expandafter\let\csname fq@anchor@\@tempa\endcsname\relax}
 \ExplSyntaxOn
 \cs_new_protected:Npn \fq_anchor:n #1 {
@@ -106,7 +104,7 @@
    \seq_get_right:NN \l_tmpa_seq \l_tmpb_tl
    \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } = {1} { \fq_anchor:n {#1} }
       { \regex_match:nVT {\A[a-z]{3,}\Z} \l_tmpb_tl { \fq_anchor:V \l_tmpb_tl } } }
-\RenewDocumentCommand\FancyQrGalleryAnchor{m}{\clist_map_function:nN {#1} \fq_anchor_name:n}
+\RenewDocumentCommand\FancyQrGalleryAnchor{m}{\clist_set:Nn \l_tmpa_clist {#1}\clist_remove_duplicates:N \l_tmpa_clist \clist_map_function:NN \l_tmpa_clist \fq_anchor_name:n}
 \ExplSyntaxOff
 \makeatother
 \let\T\texttt
@@ -179,6 +177,7 @@
 \noindent\T{fancyqr} draws QR codes with rounded, colored and decorated modules.
 \pkg{qrcode} computes the code, so \cmd{fancyqr} takes the options of |\qrcode| and more.
 It also encodes text beyond ASCII with every engine.
+To try it without a document, configure a code at \url{https://eagleoutice.github.io/fancyqr/} and download it or its source.
 \begin{example}
 \fancyqr{https://ctan.org}
 \end{example}
@@ -231,17 +230,17 @@ Any \LaTeX\ content can go in the center (the logo is from \pkg{fontawesome}):
 
 \section{Styles}\label{sec:styles}
 A style decides how the modules are drawn.
-Figure~\ref{fig:styles} shows all thirteen.
+Figure~\ref{fig:styles} shows all of them.
 \begin{description}
 \item[\api{FancyQrLoad}\marg{name}] loads a style for the rest of the current group.
 \item[\option{style}{\meta{name}}{}\since{2.5}] loads a style for this code alone. The other options of the code still override it.
-\item[\option{add}{\marg{name}\T{,}\ldots}{}\since{2.5}] adds the decorations of other styles to the loaded one: \style{halloween} lends its webs, threads and slime, \style{christmas} its lights, stars, snowflakes and candles, and \style{snow} its snow on the tiles.
+\item[\option{add}{\marg{name}\T{,}\ldots}{}\since{2.5}] adds the decorations of other styles to the loaded one: \style{halloween} lends its webs, threads and slime, \style{christmas} its lights, stars, snowflakes and candles, \style{snow} its snow on the tiles, and \style{easter} its grass, flowers and butterflies.
    Their tiles, figures and colors stay with them.
    The added decorations count as extras (Section~\ref{sec:figures}), so \opt{extras} and \opt{no extras} pick from them as well.
 \item[\api{FancyQrAdd}\marg{name}\T{,}\ldots] does the same for the rest of the current group, up to the next \cmd{FancyQrLoad}.
 \item[\api{FancyQrLoadDefault}] goes back to \style{default}, as does |\FancyQrLoad{default}|.
 \item[\api{FancyQrSeed}\marg{number}] fixes the random numbers, like \opt{seed}.
-   \style{blobs}, \style{glitch}, \style{goo}, \style{halloween} and \style{snow} are random and change on every run without it.
+   \style{blobs}, \style{glitch}, \style{goo}, \style{halloween}, \style{snow} and \style{easter} are random and change on every run without it.
 \end{description}
 
 \begin{figure}[tb]
@@ -249,7 +248,7 @@ Figure~\ref{fig:styles} shows all thirteen.
    \ShowStyle{default}\hfill\ShowStyle{rounded}\hfill\ShowStyle{flat}\hfill\ShowStyle{frame}\\[2.5ex]
    \ShowStyle{dots}\hfill\ShowStyle{blobs}\hfill\ShowStyle{glitch}\hfill\ShowStyle{glows}\\[2.5ex]
    \ShowStyle{goo}\hfill\ShowStyle{halloween}\hfill\ShowStyle{snow}\hfill\ShowStyle{castle}\\[2.5ex]
-   \ShowStyle{christmas}%
+   \ShowStyle{christmas}\hfill\ShowStyle{easter}%
    \FancyQrLoadDefault
    \caption{The styles, all with \fqkv{seed=4}.}
    \label{fig:styles}
@@ -274,26 +273,30 @@ Figure~\ref{fig:styles} shows all thirteen.
 Most of these are internal macros: set them between |\makeatletter| and |\makeatother|, before or after loading the style.
 \begin{description}
 \item[\style{glows}] \api{FancyQrGlow}\marg{width}\marg{strength}\marg{falloff} sets the width of the glow in modules (keep it below 1), how much color it keeps in percent, and how fast it fades.
-   \api{FancyQrGlowColor}\marg{from}\marg{to} sets its colors. |.| is the color of the tile.
+   \api{FancyQrGlowColor}\marg{from}\marg{to} sets its colors, where |.| stands for the color of the tile.
 \item[\style{glitch}] |\fancyqr@glitch@detach| is the chance that a shard breaks away from its neighbour (|.3|).
 \item[\style{goo}] |\fancyqr@goo@drip| is how far the tiles drip (|.45|). |0| stops the dripping.
-\item[\style{halloween}\since{2.5}] Figures take the place of blocks of black modules that fit them: reapers, jack-o'-lanterns, ghosts, gravestones and crosses, witch hats, spiders, bats, skulls, bones, candies, and small figures such as eyeballs, candles and potions on single modules.
+\item[\style{halloween}\since{2.5}] Figures take the place of blocks of black modules that fit them: reapers, cats, cauldrons, ravens, jack-o'-lanterns, ghosts, gravestones and crosses, witch hats, spiders, bats, skulls, bones, candies, and small figures such as eyeballs, candles and potions on single modules.
    Most of them come in variants, cracks, poses and faces differ from place to place. Slime drips from lower edges, and pale spider webs and threads fill some of the white corners and gaps.
    The finder cores (|finder core=halloween|) are pumpkins, jack-o'-lanterns, ghosts or skulls, drawn at random.
    Every figure is drawn in the color of its tiles and only where modules are black, so the code reads the same, and with the same \opt{seed} a code always gets the same figures.
    |\fancyqr@<figure>@chance| sets how often a figure appears (for example |\fancyqr@bat@chance|, default |.2|), |\fancyqr@slime@chance| (|.35|) how often a tile drips, |\fancyqr@web@chance| (|.4|), |\fancyqr@bigweb@chance| (|.008|) and |\fancyqr@thread@chance| (|.08|) how many webs and threads there are.
-\item[\style{castle}\since{2.5}] Rows of tiles become walls with battlements, columns towers with roofs and flags, single modules turrets, tents, wells, houses or trees, and larger blocks keeps, gatehouses, halls, castles and citadels, all in masonry whose colors follow the gradient.
-   The stones follow the gradient. With the colors of the style, every region of the code gets its own stone, mixed in waves between a grey granite and a reddish brick, and its roofs and banners lean to blue, orange or green, so the town looks built over time. With colors you set, the stones keep your colors and only their lightness varies, and roofs, banners and trees are darker or lighter shades of them.
+\item[\style{castle}\since{2.5}] Rows of tiles become walls with battlements, columns towers with roofs and flags, single modules turrets, tents, wells, shields, houses or trees, and larger blocks windmills, keeps, gatehouses, halls, castles and citadels, all in masonry whose colors follow the gradient.
+   With the colors of the style, every region of the code gets its own stone, mixed in waves between a grey granite and a reddish brick, and its roofs and banners lean to blue, orange or green, so the town looks built over time. With colors you set, the stones keep your colors and only their lightness varies, and roofs, banners and trees are darker or lighter shades of them.
    The finder patterns are fortresses with a moat, a drawbridge mostly at the bottom and a keep, the alignment patterns ponds with a boat. Rivers, training grounds and, rarely, a princess, archer or knight fill the land in between, which lies on grass (\opt{background}).
    |\fancyqr@<building>@chance| sets how often a building appears (for example |\fancyqr@keep@chance|, default |.6|), |\fancyqr@princess@chance| (|.25|) how likely the figures are.
-\item[\style{christmas}\since{2.5}] Trees, candy canes, presents, baubles, stockings, sledges, trains, toys and nutcrackers take the place of dark modules that fit their shape, the timing patterns carry lights and baubles, and snow lies on top as in \style{snow}.
+\item[\style{christmas}\since{2.5}] Trees, reindeer, gingerbread men, bells, candy canes, presents, baubles, stockings, sledges, trains, toys and nutcrackers take the place of dark modules that fit their shape, the timing patterns carry lights and baubles, and snow lies on top as in \style{snow}.
    The finder patterns are wreaths around a core drawn at random: a bauble, a ring of lights, a gift, a wreath, a snowflake or candy canes.
    |\fancyqr@<figure>@chance| sets how often a figure appears, for example |\fancyqr@tree@chance| (|1|) or |\fancyqr@present@chance| (|.15|).
 \item[\style{snow}\since{2.5}] Snow lies on the finder rings without tiles on top and on most upper edges, in wavy layers that run on across neighbouring tiles.
    |\fancyqr@snow@chance| (|.7|) is the chance that a row of tiles gets snow, |\fancyqr@snow@height| (|.32|) how high it lies and |\fancyqr@snow@wave| (|.1|) how high its waves are. |\fancyqr@snow@color| and |\fancyqr@snow@line| are its fill and outline.
+   Woolly hats, penguins and mittens\since{2.6} take the place of modules that fit them.
+\item[\style{easter}\since{2.6}] Painted eggs, rabbits, chicks, lambs, baskets, tulips, daffodils, willow twigs, carrots, ladybirds and butterflies in brown tiles on a pale green ground.
+   Meadows with tufts of grass fill some of the open white, grass grows on upper edges, flowers and butterflies stand between, and the finder cores (|finder core=easter|) are an egg, a flower or a nest.
+   |\fancyqr@<figure>@chance| sets how often a figure appears, and |\fancyqr@grass@chance| (|.5|) how much grass grows.
 \end{description}
 Some styles also set finder shapes: \style{frame} draws square finder patterns with round cores, which it needs to scan, \style{dots} and \style{blobs} round ones and \style{snow} rounded ones.
-\style{halloween}, \style{castle} and \style{christmas} also bring their colors, with pumpkins, fortresses and wreaths as finder patterns.
+\style{halloween}, \style{castle}, \style{christmas} and \style{easter} also bring their colors and finder patterns.
 Options given to \cmd{fancyqr} override them, and the next style puts them back.
 \begin{example}
 \FancyQrLoad{glows}
@@ -402,11 +405,22 @@ A code draws its figures in variants that change with their place. A small swatc
 \begingroup\FancyQrLoad{snow}
 \subsubsection*{Tiles}
 \FancyQrTileGallery
+\subsubsection*{Figures}
+\FancyQrFigureGallery
 \subsubsection*{Decorations}
 \FancyQrExtraGallery
 \endgroup
 \subsection{christmas\since{2.5}}
 \begingroup\FancyQrLoad{christmas}
+\subsubsection*{Tiles}
+\FancyQrTileGallery
+\subsubsection*{Figures}
+\FancyQrFigureGallery
+\subsubsection*{Decorations}
+\FancyQrExtraGallery
+\endgroup
+\subsection{easter\since{2.6}}
+\begingroup\FancyQrLoad{easter}
 \subsubsection*{Tiles}
 \FancyQrTileGallery
 \subsubsection*{Figures}
@@ -476,7 +490,7 @@ Loading a style resets \opt{finder} and \opt{finder core}.
 \item[\option{alignment color}{\meta{color}}{}\since{2.5}] the color of the alignment patterns, by default \opt{finder color}.
 \item[\option{alignment core color}{\meta{color}}{}\since{2.5}] the color of their cores, by default \opt{alignment color} if that is set, else \opt{finder core color}.
 \item[\option{timing color}{\meta{color}}{}\since{2.5}] the color of the timing patterns, the dotted lines between the finder patterns.
-\item[\option{background}{\meta{color}}{}\since{2.5}] a background behind the whole code, the \opt{padding} included. None by default, the \style{castle} style puts its castles on grass.
+\item[\option{background}{\meta{color}}{}\since{2.5}] a background behind the whole code, the \opt{padding} included. None by default, \style{castle} and \style{easter} have a pale green one.
    Keep it light, scanners read it as white.
 \item[\option{background radius}{\meta{modules}}{1}\since{2.5}] the rounding of the background's corners, \T{0} for square ones.
 \item[\option{background margin}{\meta{length}}{3.5pt}\since{2.5}] how far the background reaches beyond the code on every side. The code takes that much more room.
@@ -586,7 +600,6 @@ It says how to draw a tile for each of the 16 combinations of black neighbours, 
 \item[\api{FancyQrPasses}\marg{n}] draws the code in \meta{n} layers, one after the other: every pass walks all modules again, and |\fancyqr@pass| tells a tile which layer it draws.
    What a later pass draws lies on top of the earlier ones, so a tile can put a glow, a shadow or water in the first pass and its stone or body in the second, without a neighbour's glow covering it.
    \style{glows} draws a ring of its halo per pass and the tiles in the last one, \style{snow} the tiles in the first and the snow in the second.
-   \style{glows} draws its glow in the first passes, \style{snow} its snow in the last.
 \item[\api{FancyQrInnerRoundings}] says that the style draws inner corners (\opt{inner rounding}), \api{FancyQrNoInnerRoundings} that it does not.
 \item[\api{FancyQrStyleSet}\marg{options}] sets options such as colors and finder shapes, and undoes them when the next style loads.
 \end{description}
@@ -610,13 +623,13 @@ A candy cane on a lone vertical bar of three, in a style with rounded tiles:
 \def\fancyqr@cane@tile#1#2#3#4{\FancyQrFigureTile{\fancyqr@rounded@rect#1#2#3#4}}
 \FancyQrRoundedPatterns\fancyqr@cane@tile
 \end{code}
+A whole style file, \style{flat}:
 \begin{code}
 % fancyqr-style-flat.code
-\def\fancyqr@flat@rect{%
-   \moveto(0,0)\lineto(0,1)\lineto(1,1)\lineto(1,0)\fillpath}
-\newpattern0000{\fancyqr@flat@rect}
-\newpattern1000{\fancyqr@flat@rect}
-% ... and the other 14 combinations
+\FancyQrHardCut
+\def\fancyqr@flat@tile#1#2#3#4{%
+   \moveto(0,0)\lineto(0,1)\lineto(1,1)\lineto(1,0)\lineto(0,0)\fillpath}
+\FancyQrSidePatterns\fancyqr@flat@tile
 \end{code}
 
 \section{All options}\label{sec:options}
@@ -634,7 +647,7 @@ Besides the keys of the previous sections, \cmd{fancyqr} and \cmd{fancyqrset} ta
    \option{left color}{\meta{color}}{} and \option{right color}{\meta{color}}{} are the same.
 \item[\option{random color}{\marg{color}\marg{color}\ldots}{}] gives every module a random color from the list. Needs \pkg{pgf}.
 \item[\option{classic}{\T{true} or \T{false}}{false}] black squares, the \style{flat} style.
-\item[\option{seed}{\meta{number}}{}] fixes the random numbers of the random styles.
+\item[\option{seed}{\meta{number}}{}] fixes the random numbers of the random styles and moves the figures, also those of \style{castle}.
 \item[\option{overlap}{\meta{fraction}}{0.045}] how much neighbouring tiles overlap, against thin white lines between tiles in some PDF viewers.
    \option{compensate}{\meta{length}}{} sets it as a length.
 \item[\option{cache}{\T{true} or \T{false}}{true}] remember computed codes, so the same code is fast the next time.
@@ -648,6 +661,13 @@ Besides the keys of the previous sections, \cmd{fancyqr} and \cmd{fancyqrset} ta
 \end{itemize}
 }
 
+\ForVersion{2.6}{unreleased}{
+   \item The style \style{easter}
+   \item New figures for \style{halloween}, \style{castle}, \style{christmas} and \style{snow}
+   \item \opt{seed} also moves the figures, and \opt{figures}, \opt{extras} and their \T{no} forms take a name for all its variants
+   \item Much faster \style{glitch}, \style{blobs}, \style{goo}, \style{snow} and \style{christmas}. With the same \opt{seed}, \style{glitch}, \style{blobs} and \style{goo} draw other shapes than before
+   \item A web page to configure codes: \url{https://eagleoutice.github.io/fancyqr/}
+}
 \ForVersion{2.5}{2026-10-18}{
    \item Text beyond ASCII with every engine, marked as UTF-8 (\opt{eci})
    \item The styles \style{halloween}, \style{snow}, \style{castle} and \style{christmas}, and the core shape \val{finder-core}{pumpkin}
