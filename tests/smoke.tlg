@@ -84,7 +84,7 @@ Don't change this file in any respect.
 <QR code requested for "abc" in version 0-M.>
 <Error-correction level increased from M to H at no cost.>
 <Copying the QR code for "abc" in version 1-H as previously calculated.>
-[PASS] qr-snow (P=278 M=394 L=961 A+=322 A-=144 C=301 F=215 S=88 Z=83 O=0 o=0)
+[PASS] qr-snow (P=278 M=394 L=965 A+=322 A-=144 C=301 F=215 S=88 Z=83 O=0 o=0)
 (fancyqr-style-castle.code
 \fancyqr@cs@ta=\count...
 \fancyqr@cs@tb=\count...

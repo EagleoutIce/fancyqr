@@ -151,11 +151,11 @@
 \FancyQrSince{2.6}%
 \def\fancyqr@snow@wool{\def\h@m{\ifcase\fancyqr@dr@v\space red\or blue\else pine\fi}}%
 \fancyqr@dr@fig{snow}{beanie}{\fancyqr@beanie@chance}{xx/xx}3{\fancyqr@snow@wool}{%
-   \K\h@m\M(.2,-.5)\C(.14,.36)(.5,.66)(1,.66)\C(1.5,.66)(1.86,.36)(1.8,-.5)\Z\F
-   \KK{white}\T{.09}\R\M(.4,-.08)\L(.6,.1)\L(.8,-.08)\L(1,.1)\L(1.2,-.08)\L(1.4,.1)\L(1.6,-.08)\S
+   \K\h@m\M(.1,-.5)\C(.02,.5)(.2,.86)(1,.86)\C(1.8,.86)(1.98,.5)(1.9,-.5)\Z\F
+   \KK{white}\T{.07}\R\M(.3,-.06)\L(.5,.08)\L(.7,-.06)\L(.9,.08)\L(1.1,-.06)\L(1.3,.08)\L(1.5,-.06)\L(1.7,.08)\S
    \K{\h@m!55!black}\M(.2,-.42)\L(1.8,-.42)\C(2,-.42)(2,-.94)(1.8,-.94)\L(.2,-.94)\C(0,-.94)(0,-.42)(.2,-.42)\Z\F
    \K{\h@m}\T{.05}\M(.4,-.5)\L(.4,-.86)\M(.7,-.5)\L(.7,-.86)\M(1,-.5)\L(1,-.86)\M(1.3,-.5)\L(1.3,-.86)\M(1.6,-.5)\L(1.6,-.86)\S
-   \K{\h@m!70!black}\O(1,.7){.26}\F}%
+   \K{\h@m!70!black}\O(1,.78){.2}\F}%
 % a round penguin in a block of 2 x 3, with a scarf; the small one, at half the
 % size \h@s, has a hat and a heart
 \def\fancyqr@snow@pingu{%
