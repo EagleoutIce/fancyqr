@@ -19,7 +19,7 @@ form { display: grid; gap: 1rem; align-items: start; }
 form > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; padding: 1.2rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 :focus-visible, #styles :has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
 label, legend { font-size: .9rem; }
-textarea, select, input:not([type=radio], [type=checkbox], [type=range]), button, a[download], pre {
+textarea, select, input:not([type=radio], [type=checkbox], [type=range]), button, a[download], .button, pre {
   padding: .5rem .7rem; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
 }
 textarea, select, input:is([type=number], [type=file], [type=range], [name=more]) { display: block; width: 100%; margin-top: .2rem; }
@@ -28,7 +28,7 @@ textarea { resize: vertical; }
 input[type=color] { width: 2.8rem; height: 2.2rem; padding: 3px !important; }
 input:disabled, a:not([href]) { opacity: .4; }
 button { cursor: pointer; }
-button:hover, a[href][download]:hover { border-color: var(--link); }
+button:hover, .button:hover, a[href][download]:hover { border-color: var(--link); }
 #compile { padding: .7rem; font-weight: 600; color: #fff; background: var(--wine); }
 form:has([name=auto]:checked) #compile { display: none; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: end; }
@@ -38,7 +38,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 [type=range] { accent-color: var(--wine); height: 2.4rem; }
 #roll { margin-left: .4rem; padding: .1rem .6rem; }
 [type=checkbox] { width: 1.1rem; height: 1.1rem; vertical-align: -.15rem; accent-color: var(--wine); }
-a[download] { text-decoration: none; }
+a[download], .button { text-decoration: none; }
 #styles, #patterns section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr)); gap: .6rem; }
 #styles legend { margin-bottom: .4rem; }
 #styles label { position: relative; overflow: hidden; text-align: center; font-size: .78rem; line-height: 1.9; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: translate .12s, box-shadow .12s; }
@@ -55,7 +55,7 @@ a[download] { text-decoration: none; }
 #status { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 #status:empty { display: none; }
 pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-footer { display: flex; gap: 1.2rem; margin-top: 1.2rem; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-top: 1.2rem; }
 form > section[aria-label=Result] { background: none; border: 0; }
 .switch { display: flex; align-items: center; gap: .6rem; width: max-content; cursor: pointer; }
 .switch input { appearance: none; width: 2.4rem; height: 1.35rem; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: var(--line); cursor: pointer; transition: background .15s; }
