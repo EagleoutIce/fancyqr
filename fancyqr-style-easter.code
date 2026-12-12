@@ -1,0 +1,291 @@
+% style `easter': brown tiles on pale green. Painted eggs, rabbits, chicks,
+% lambs, baskets, tulips, carrots and butterflies take the place of dark modules that
+% fit them, grass grows on upper edges and pale flowers and butterflies fill open
+% white. Tunables \fancyqr@<figure>@chance and \fancyqr@grass@chance (of a tile)
+\FancyQrSince{2.6}%
+{\globalcolorstrue
+\definecolor{fancyqr@ea@moss}{HTML}{2C5E36}\definecolor{fancyqr@ea@leaf}{HTML}{3C7A34}%
+\definecolor{fancyqr@ea@violet}{HTML}{5F4496}\definecolor{fancyqr@ea@rose}{HTML}{B03A63}%
+\definecolor{fancyqr@ea@sky}{HTML}{25708F}\definecolor{fancyqr@ea@sun}{HTML}{E3B02E}%
+\definecolor{fancyqr@ea@amber}{HTML}{A8730E}\definecolor{fancyqr@ea@carrot}{HTML}{BF5515}%
+\definecolor{fancyqr@ea@fur}{HTML}{7B5338}\definecolor{fancyqr@ea@wool}{HTML}{85796F}%
+\definecolor{fancyqr@ea@wicker}{HTML}{7A4F26}\definecolor{fancyqr@ea@cream}{HTML}{FBF1DC}%
+\definecolor{fancyqr@ea@earth}{HTML}{6B4120}\definecolor{fancyqr@ea@nut}{HTML}{2B190C}\definecolor{fancyqr@ea@coal}{HTML}{2A2325}\definecolor{fancyqr@ea@blush}{HTML}{E59AAE}}%
+\def\fancyqr@ea@ch#1#2{\@ifundefined{fancyqr@#1@chance}{\@namedef{fancyqr@#1@chance}{#2}}{}}%
+\fancyqr@ea@ch{rabbit}{.5}\fancyqr@ea@ch{rabbitback}{.35}\fancyqr@ea@ch{peeker}{.2}\fancyqr@ea@ch{basketbunny}{.3}\fancyqr@ea@ch{bigegg}1\fancyqr@ea@ch{basket}{.5}\fancyqr@ea@ch{lamb}{.5}%
+\fancyqr@ea@ch{chick}{.3}\fancyqr@ea@ch{butterfly}{.3}\fancyqr@ea@ch{bunny}{.5}\fancyqr@ea@ch{tulip}{.5}%
+\fancyqr@ea@ch{carrot}{.45}\fancyqr@ea@ch{egg}{.5}\fancyqr@ea@ch{daisy}{.3}\fancyqr@ea@ch{hatchling}{.4}\fancyqr@ea@ch{willow}{.35}\fancyqr@ea@ch{hare}{.4}\fancyqr@ea@ch{eggrow}{.35}\fancyqr@ea@ch{daffodil}{.14}\fancyqr@ea@ch{ladybird}{.12}\fancyqr@ea@ch{grass}{.5}%
+\def\fancyqr@ea@F{\fancyqr@dr@fig{ea}}%
+% the color of an egg
+\def\fancyqr@ea@paint#1{\ifcase#1 rose\or sky\or violet\or amber\else leaf\fi}%
+\fancyqr@ea@F{rabbit}{\fancyqr@rabbit@chance}{xx/xx/xx}1{}{%
+   \K{fur}\E(.56,.42){.31}{.56}\E(1.44,.42){.31}{.56}\F\E(1,-1.42){.94}{.56}\F\E(1,-.5){.84}{.66}\F
+   \K{blush!75!fancyqr@ea@fur}\E(.5,.44){.1}{.36}\E(1.5,.44){.1}{.36}\F
+   \K{coal}\O(.72,-.34){.085}\O(1.28,-.34){.085}\F\K{cream}\O(.745,-.31){.03}\O(1.305,-.31){.03}\F
+   \K{blush}\M(.9,-.56)\L(1.1,-.56)\L(1,-.68)\Z\F
+   \K{coal}\T{.035}\R\M(1,-.68)\L(1,-.78)\M(.86,-.84)\C(.92,-.88)(.98,-.85)(1,-.78)\C(1.02,-.85)(1.08,-.88)(1.14,-.84)\S
+   \M(.62,-.64)\L(.3,-.58)\M(.62,-.72)\L(.32,-.76)\M(1.38,-.64)\L(1.7,-.58)\M(1.38,-.72)\L(1.68,-.76)\S
+   \K{rose}\M(1,-1.08)\L(.66,-1.24)\L(.66,-.96)\Z\M(1,-1.08)\L(1.34,-1.24)\L(1.34,-.96)\Z\F
+   \K{fur!70!black}\E(.6,-1.84){.26}{.12}\E(1.4,-1.84){.26}{.12}\F}%
+% the outline of an egg: #1 center, #2 bottom, #3 half width, #4 height
+\def\fancyqr@ea@egg#1#2#3#4{\M(#1,{#2+#4})\C({#1+.72*#3},{#2+#4})({#1+#3},{#2+.62*#4})({#1+#3},{#2+.4*#4})%
+   \C({#1+#3},{#2+.14*#4})({#1+.6*#3},#2)(#1,#2)\C({#1-.6*#3},#2)({#1-#3},{#2+.14*#4})({#1-#3},{#2+.4*#4})%
+   \C({#1-#3},{#2+.62*#4})({#1-.72*#3},{#2+#4})(#1,{#2+#4})\Z}%
+\fancyqr@ea@F{bigegg}{\fancyqr@bigegg@chance}{xx/xx/xx}5{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}%
+      \def\h@n{\fancyqr@ea@paint{\numexpr4-\fancyqr@dr@v\relax}}}{%
+   \K\h@m\fancyqr@ea@egg{1}{-1.96}{.97}{2.92}\F
+   \K{sun}\T{.1}\R\M(.2,-.1)\L(.4,.1)\L(.6,-.1)\L(.8,.1)\L(1,-.1)\L(1.2,.1)\L(1.4,-.1)\L(1.6,.1)\L(1.8,-.1)\S
+   \K{cream}\O(.32,-1){.085}\O(.66,-1){.085}\O(1,-1){.085}\O(1.34,-1){.085}\O(1.68,-1){.085}\F
+   \K{cream}\T{.06}\M(.06,-.8)\C(.6,-.86)(1.4,-.86)(1.94,-.8)\M(.07,-1.2)\C(.6,-1.28)(1.4,-1.28)(1.93,-1.2)\S
+   \K{sun}\O(1,.42){.13}\F\K{cream}\fancyqr@ea@petals{1}{.42}{.2}{.075}\F}%
+% five petals of radius #4 around #1, #2 at the distance #3
+\def\fancyqr@ea@petals#1#2#3#4{\h@o{#1}{#2}{#3}{#4}{90}\h@o{#1}{#2}{#3}{#4}{162}\h@o{#1}{#2}{#3}{#4}{234}%
+   \h@o{#1}{#2}{#3}{#4}{306}\h@o{#1}{#2}{#3}{#4}{18}}%
+\def\h@o#1#2#3#4#5{\O({#1+#3*cosd(#5)},{#2+#3*sind(#5)}){#4}}%
+\fancyqr@ea@F{basket}{\fancyqr@basket@chance}{xxx/xxx}1{}{%
+   \K{rose}\fancyqr@ea@egg{.56}{-.3}{.48}{1.2}\F\K{violet}\fancyqr@ea@egg{2.44}{-.3}{.48}{1.2}\F
+   \K{sky}\fancyqr@ea@egg{1.5}{-.3}{.52}{1.26}\F
+   \K{cream}\T{.06}\R\M(.16,.28)\L(.34,.2)\L(.56,.28)\L(.78,.2)\L(.96,.28)\M(2.04,.28)\L(2.22,.2)\L(2.44,.28)\L(2.66,.2)\L(2.84,.28)\S
+   \O(1.2,.22){.055}\O(1.5,.22){.055}\O(1.8,.22){.055}\F
+   \K{leaf}\M(.06,-.1)\L(.16,.14)\L(.3,-.06)\L(.46,.14)\L(.6,-.06)\L(.8,.12)\L(.94,-.06)\L(1.14,.12)\L(1.3,-.06)\L(1.5,.12)\L(1.7,-.06)%
+   \L(1.86,.12)\L(2.06,-.06)\L(2.2,.12)\L(2.4,-.06)\L(2.54,.14)\L(2.7,-.06)\L(2.84,.14)\L(2.94,-.1)\Z\F
+   \K{wicker}\M(.04,-.04)\L(2.96,-.04)\L(2.66,-.96)\L(.34,-.96)\Z\F
+   \K{wicker!62!black}\B(.03,-.12)(2.97,-.02)\F\T{.05}\M(.14,-.3)\L(2.86,-.3)\M(.22,-.7)\L(2.78,-.7)\S
+   \K{wicker!60!fancyqr@ea@sun}\T{.06}\M(.75,-.14)\L(.8,-.28)\M(1.2,-.14)\L(1.22,-.28)\M(1.8,-.14)\L(1.78,-.28)\M(2.25,-.14)\L(2.2,-.28)%
+   \M(1,-.34)\L(1.02,-.66)\M(2,-.34)\L(1.98,-.66)\M(.78,-.74)\L(.82,-.92)\M(1.24,-.74)\L(1.26,-.92)\M(1.76,-.74)\L(1.74,-.92)\M(2.22,-.74)\L(2.18,-.92)\S}%
+\fancyqr@ea@F{lamb}{\fancyqr@lamb@chance}{xxx/xxx}2{\ifodd\fancyqr@dr@v\space\fancyqr@dr@mirror3\fi}{%
+   \K{coal}\B(.5,-.97)(.72,-.5)\B(.94,-.97)(1.14,-.5)\B(1.6,-.97)(1.8,-.5)\B(2.02,-.97)(2.24,-.5)\F
+   \K{wool}\O(.45,-.18){.42}\F\O(.5,.42){.42}\F\O(1.05,.56){.4}\F\O(1.65,.56){.4}\F\O(.95,-.4){.4}\F\O(1.55,-.42){.4}\F
+   \O(2.15,-.36){.42}\F\O(2.1,.42){.44}\F\B(.5,-.4)(2.2,.6)\F
+   \K{wool!55!fancyqr@ea@cream}\T{.05}\R\M(.75,.24)\A(.9,.2){.14}{165}{-10}\M(1.1,-.12)\A(1.25,-.14){.14}{165}{-10}%
+   \M(.66,-.12)\A(.8,-.14){.12}{165}{-10}\M(1.4,.24)\A(1.55,.2){.14}{165}{-10}\S
+   \K{coal}\E(2.48,.22){.4}{.5}\F\E(2.06,.46){.2}{.1}\F
+   \K{wool}\O(2.3,.7){.2}\F\O(2.6,.72){.2}\F
+   \K{cream}\O(2.42,.28){.06}\O(2.7,.28){.06}\F\K{blush}\M(2.5,-.06)\L(2.68,-.06)\L(2.59,-.16)\Z\F
+   \K{rose}\T{.09}\M(2.2,-.26)\C(2.34,-.4)(2.62,-.4)(2.76,-.26)\S}%
+\fancyqr@ea@F{chick}{\fancyqr@chick@chance}{xx/xx}1{}{%
+   \K{carrot}\T{.07}\R\M(.76,-.8)\L(.7,-.95)\M(.76,-.8)\L(.84,-.95)\M(1.24,-.8)\L(1.16,-.95)\M(1.24,-.8)\L(1.3,-.95)\S
+   \K{amber}\E(1,-.02){.95}{.85}\F\M(.92,.78)\L(.86,.97)\L(1,.86)\L(1.1,.97)\L(1.1,.78)\Z\F
+   \K{amber!72!black}\M(.08,0)\C(-.02,-.3)(.1,-.6)(.36,-.62)\C(.42,-.4)(.34,-.1)(.08,0)\Z\M(1.92,0)\C(2.02,-.3)(1.9,-.6)(1.64,-.62)\C(1.58,-.4)(1.66,-.1)(1.92,0)\Z\F
+   \K{coal}\O(.7,.24){.09}\O(1.3,.24){.09}\F\K{cream}\O(.73,.275){.035}\O(1.33,.275){.035}\F
+   \K{carrot}\M(.84,.06)\L(1.16,.06)\L(1,-.16)\Z\F}%
+\fancyqr@ea@F{butterfly}{\fancyqr@butterfly@chance}{xx/xx}3{\def\h@m{\ifcase\fancyqr@dr@v\space violet\or sky\else rose\fi}}{%
+   \K\h@m\M(1,0)\C(.9,.5)(.6,.94)(.26,.92)\C(-.04,.88)(.02,.2)(.3,.06)\C(.5,-.02)(.8,-.02)(1,0)\Z
+   \M(1,0)\C(1.1,.5)(1.4,.94)(1.74,.92)\C(2.04,.88)(1.98,.2)(1.7,.06)\C(1.5,-.02)(1.2,-.02)(1,0)\Z\F
+   \K{\h@m!72!black}\M(1,.04)\C(.8,.04)(.3,.02)(.2,-.3)\C(.1,-.7)(.4,-.96)(.62,-.86)\C(.84,-.76)(.96,-.4)(1,.04)\Z
+   \M(1,.04)\C(1.2,.04)(1.7,.02)(1.8,-.3)\C(1.9,-.7)(1.6,-.96)(1.38,-.86)\C(1.16,-.76)(1.04,-.4)(1,.04)\Z\F
+   \K{sun}\O(.24,.72){.07}\O(1.76,.72){.07}\O(.72,.22){.07}\O(1.28,.22){.07}\O(.6,-.72){.06}\O(1.4,-.72){.06}\F
+   \K{coal}\E(1,-.1){.08}{.5}\F\T{.04}\R\M(1,.36)\C(.96,.6)(.9,.72)(.8,.8)\M(1,.36)\C(1.04,.6)(1.1,.72)(1.2,.8)\S}%
+\fancyqr@ea@F{bunny}{\fancyqr@bunny@chance}{.0./0x0/0x0/.0.}2{\def\h@m{\ifodd\fancyqr@dr@v\space fur\else wool\fi}}{%
+   \K\h@m\E(.32,.4){.2}{.56}\E(.68,.4){.2}{.56}\F\B(.42,-.1)(.58,.72)\F\E(.5,-.45){.46}{.5}\F
+   \K{blush!70!fancyqr@ea@fur}\E(.25,.42){.06}{.34}\E(.75,.42){.06}{.34}\F
+   \K{coal}\O(.32,-.32){.06}\O(.68,-.32){.06}\F\K{blush}\M(.43,-.6)\L(.57,-.6)\L(.5,-.69)\Z\F
+   \K{coal}\T{.03}\R\M(.5,-.69)\L(.5,-.76)\M(.4,-.8)\C(.44,-.83)(.49,-.81)(.5,-.76)\C(.51,-.81)(.56,-.83)(.6,-.8)\S}%
+\fancyqr@ea@F{tulip}{\fancyqr@tulip@chance}{.0./0x0/0x0/.0.}4{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}}{%
+   \K{leaf}\B(.4,-.97)(.6,.1)\F\M(.5,-.95)\C(.2,-.8)(.06,-.5)(.06,-.12)\C(.3,-.2)(.46,-.46)(.5,-.95)\Z
+   \M(.5,-.95)\C(.8,-.8)(.94,-.56)(.94,-.2)\C(.7,-.28)(.54,-.5)(.5,-.95)\Z\F
+   \K\h@m\M(.06,.9)\L(.3,.66)\L(.5,.96)\L(.7,.66)\L(.94,.9)\C(1,.4)(.84,.02)(.5,.02)\C(.16,.02)(0,.4)(.06,.9)\Z\F
+   \K{\h@m!68!black}\M(.5,.96)\C(.26,.7)(.28,.2)(.5,.02)\C(.72,.2)(.74,.7)(.5,.96)\Z\F}%
+\def\fancyqr@ea@root{%
+   \K{leaf}\M(.5,.5)\C(.2,.6)(.1,.8)(.16,.96)\C(.3,.9)(.36,.84)(.4,.8)\L(.5,.98)\L(.6,.8)\C(.64,.84)(.7,.9)(.84,.96)\C(.9,.8)(.8,.6)(.5,.5)\Z\F
+   \K{carrot}\M(.12,.36)\C(.12,.66)(.88,.66)(.88,.36)\C(.86,-.2)(.66,-.7)(.5,-.96)\C(.34,-.7)(.14,-.2)(.12,.36)\Z\F
+   \K{carrot!65!black}\T{.05}\R\M(.21,.25)\L(.38,.22)\M(.76,.07)\L(.6,.04)\M(.28,-.17)\L(.41,-.19)\M(.65,-.32)\L(.55,-.34)\S}%
+\fancyqr@ea@F{carrot}{\fancyqr@carrot@chance}{.0./0x0/0x0/.0.}1{}{\fancyqr@ea@root}%
+\fancyqr@ea@F{carrot/lying}{\fancyqr@carrot@chance}{.00./0xx0/.00.}2{\ifodd\fancyqr@dr@v\space\fancyqr@dr@map01{1}0{1}0\else\fancyqr@dr@map0{-1}{1}0{1}0\fi}{\fancyqr@ea@root}%
+\fancyqr@ea@F{egg}{\fancyqr@egg@chance}{.0./0x0/.0.}5{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}}{%
+   \K\h@m\fancyqr@ea@egg{.5}{.02}{.41}{.95}\F
+   \ifodd\fancyqr@dr@v\space\K{sun}\T{.06}\R\M(.2,.68)\L(.35,.76)\L(.5,.68)\L(.65,.76)\L(.8,.68)\S\K{cream}\O(.28,.26){.045}\O(.5,.2){.045}\O(.72,.26){.045}\F
+   \else\K{cream}\T{.06}\R\M(.16,.66)\C(.36,.72)(.64,.72)(.84,.66)\M(.16,.26)\C(.36,.18)(.64,.18)(.84,.26)\S\fi}%
+\fancyqr@ea@F{daisy}{\fancyqr@daisy@chance}{.0./0x0/.0.}3{\fancyqr@dr@map100{1}{.5}{.5}\def\h@m{\ifcase\fancyqr@dr@v\space rose\or violet\else sky\fi}}{%
+   \K\h@m\fancyqr@dr@studs0{7}{.3}{.18}{90}\F\O(0,0){.26}\F\K{amber}\O(0,0){.16}\F}%
+% a chick breaks out of a painted egg
+\fancyqr@ea@F{hatchling}{\fancyqr@hatchling@chance}{xxx/xxx/xxx}5{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}}{%
+   \K{amber}\E(1.5,-.1){1.2}{.8}\F
+   \K{coal}\O(1.14,-.04){.1}\O(1.86,-.04){.1}\F\K{cream}\O(1.175,0){.035}\O(1.895,0){.035}\F
+   \K{carrot}\M(1.3,-.16)\L(1.7,-.16)\L(1.5,-.42)\Z\F
+   \K\h@m\M(.2,.3)\L(.5,.1)\L(.84,.4)\L(1.17,.14)\L(1.5,.4)\L(1.83,.14)\L(2.16,.4)\L(2.5,.1)\L(2.8,.3)%
+      \C(2.66,.72)(2.2,.97)(1.5,.97)\C(.8,.97)(.34,.72)(.2,.3)\Z
+      \M(.18,-.5)\L(.5,-.26)\L(.84,-.64)\L(1.17,-.4)\L(1.5,-.64)\L(1.83,-.4)\L(2.16,-.64)\L(2.5,-.26)\L(2.82,-.5)%
+      \C(2.84,-1.3)(2.34,-1.96)(1.5,-1.96)\C(.66,-1.96)(.16,-1.3)(.18,-.5)\Z\F
+   \K{sun}\T{.09}\R\M(.54,-1.2)\L(.78,-1.02)\L(1.02,-1.2)\L(1.26,-1.02)\L(1.5,-1.2)\L(1.74,-1.02)\L(1.98,-1.2)\L(2.22,-1.02)\L(2.46,-1.2)\S
+   \K{cream}\O(1,-1.54){.08}\O(1.5,-1.62){.08}\O(2,-1.54){.08}\O(1.2,.68){.07}\O(1.8,.68){.07}\F}%
+% pussy willow twigs tied with a bow
+\fancyqr@ea@F{willow}{\fancyqr@willow@chance}{.0./0x0/0x0/0x0/.0.}1{}{%
+   \K{wicker}\T{.1}\R\M(.5,-1.96)\C(.46,-1.2)(.56,-.4)(.5,.5)\M(.5,-1.2)\C(.4,-.9)(.26,-.6)(.2,-.14)\M(.5,-.8)\C(.62,-.5)(.74,-.2)(.8,.2)\S
+   \K{wool!70!black}\E(.5,.68){.12}{.24}\E(.49,.28){.1}{.17}\E(.5,-.12){.1}{.17}\E(.2,-.02){.1}{.16}\E(.2,-.52){.09}{.15}\E(.8,.38){.1}{.16}\E(.78,-.1){.09}{.15}\F
+   \K{wool!40!white}\T{.035}\R\M(.46,.82)\L(.46,.64)\M(.45,.34)\L(.45,.22)\M(.16,.08)\L(.16,-.04)\M(.76,.44)\L(.76,.32)\S
+   \K{rose}\M(.5,-1.55)\L(.2,-1.4)\L(.2,-1.7)\Z\M(.5,-1.55)\L(.8,-1.4)\L(.8,-1.7)\Z\F\O(.5,-1.55){.07}\F}%
+% a hare jumping, in profile
+\fancyqr@ea@F{hare}{\fancyqr@hare@chance}{.000./0xxx0/.000.}4{\ifodd\fancyqr@dr@v\space\fancyqr@dr@mirror3\fi
+      \def\h@m{\ifnum\fancyqr@dr@v>1 wool\else fur\fi}}{%
+   \K\h@m\E(.5,.09){.4}{.07}\F\E(.76,.42){.46}{.38}\F\E(1.5,.46){.7}{.3}\F
+   \T{.11}\R\M(2.05,.3)\L(2.6,.12)\M(1.9,.2)\L(2.35,.07)\S
+   \K{\h@m!70!black}\M(2.34,.66)\C(2.2,.86)(1.9,.97)(1.52,.93)\C(1.82,.82)(2.06,.72)(2.2,.6)\Z\F
+   \K\h@m\E(2.36,.56){.34}{.27}\F\E(2.7,.5){.14}{.1}\F
+   \M(2.4,.72)\C(2.3,.94)(2.02,1)(1.68,.98)\C(1.94,.88)(2.18,.76)(2.26,.66)\Z\F
+   \K{coal}\O(2.5,.62){.05}\O(2.82,.53){.045}\F\K{cream}\O(2.52,.645){.015}\O(.2,.66){.09}\F}%
+% a rabbit seen from behind, with a fluffy tail
+\fancyqr@ea@F{rabbitback}{\fancyqr@rabbitback@chance}{xx/xx}1{\def\h@m{\ifodd\fancyqr@dr@v\space fur\else wool\fi}\def\h@t##1{\O({1+.17*cosd(##1)},{-.52+.17*sind(##1)}){.08}}}{%
+   \K\h@m\E(1,-.42){.86}{.55}\F\E(1,.1){.46}{.42}\F\E(.55,.45){.16}{.5}\E(1.45,.45){.16}{.5}\F
+   \K{\h@m!82!black}\E(.5,-.62){.36}{.34}\E(1.5,-.62){.36}{.34}\F\K{\h@m!65!black}\E(.45,-.93){.3}{.07}\E(1.55,-.93){.3}{.07}\F
+   \K{cream}\h@t{90}\h@t{50}\h@t{10}\h@t{-30}\h@t{-70}\h@t{-110}\h@t{-150}\h@t{170}\h@t{130}\O(1,-.52){.2}\F}%
+% a rabbit peeking over a painted egg
+\fancyqr@ea@F{peeker}{\fancyqr@peeker@chance}{.0./0x0/.0.}5{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}}{%
+   \K{fur}\E(.5,.6){.27}{.22}\E(.34,.8){.09}{.19}\E(.66,.8){.09}{.19}\F
+   \K{blush!70!fancyqr@ea@fur}\E(.34,.82){.04}{.13}\E(.66,.82){.04}{.13}\F
+   \K{coal}\O(.4,.68){.035}\O(.6,.68){.035}\F
+   \K\h@m\fancyqr@ea@egg{.5}{.02}{.38}{.54}\F
+   \K{cream}\T{.04}\R\M(.2,.28)\C(.36,.34)(.64,.34)(.8,.28)\S
+   \K{fur}\O(.34,.54){.07}\O(.66,.54){.07}\F}%
+% a rabbit standing with a basket of eggs
+\fancyqr@ea@F{basketbunny}{\fancyqr@basketbunny@chance}{xx/xx/xx}2{\def\h@m{\ifodd\fancyqr@dr@v\space fur\else wool\fi}}{%
+   \K\h@m\E(.62,.45){.16}{.5}\E(1.38,.45){.16}{.5}\F\E(1,-1.1){.64}{.56}\F\E(1,-.2){.72}{.5}\F
+   \K{blush!70!fancyqr@ea@\h@m}\E(.62,.5){.06}{.34}\E(1.38,.5){.06}{.34}\F
+   \K{coal}\O(.74,-.1){.065}\O(1.26,-.1){.065}\F\K{cream}\O(.755,-.08){.022}\O(1.275,-.08){.022}\F\K{blush}\M(.93,-.28)\L(1.07,-.28)\L(1,-.37)\Z\F
+   \K{coal}\T{.03}\R\M(1,-.37)\L(1,-.44)\M(.92,-.48)\C(.95,-.5)(.99,-.48)(1,-.44)\C(1.01,-.48)(1.05,-.5)(1.08,-.48)\S
+   \K{\h@m!70!black}\E(.3,-1.92){.22}{.07}\E(1.7,-1.92){.22}{.07}\F
+   \K{rose}\fancyqr@ea@egg{.78}{-1.6}{.2}{.52}\F\K{sky}\fancyqr@ea@egg{1.22}{-1.6}{.2}{.52}\F
+   \K{wicker}\M(.3,-1.95)\L(1.7,-1.95)\L(1.56,-1.34)\L(.44,-1.34)\Z\F
+   \K{wicker!62!black}\T{.05}\R\M(.38,-1.6)\L(1.62,-1.6)\M(.5,-1.34)\C(.4,-.7)(1.6,-.7)(1.5,-1.34)\S
+   \K{\h@m!82!black}\T{.2}\R\M(.46,-.86)\L(.5,-1.22)\M(1.54,-.86)\L(1.5,-1.22)\S}%
+% three painted eggs in the grass
+\fancyqr@ea@F{eggrow}{\fancyqr@eggrow@chance}{.000./0xxx0/.000.}5{\def\h@m{\fancyqr@ea@paint\fancyqr@dr@v}%
+      \def\h@n{\ifcase\fancyqr@dr@v\space sky\or violet\or amber\or leaf\else rose\fi}%
+      \def\h@o{\ifcase\fancyqr@dr@v\space violet\or amber\or leaf\or rose\else sky\fi}%
+      \def\h@t##1##2{\M({##1-.09},.06)\C({##1-.05},{.06+.4*##2})({##1-.01},{.06+.8*##2})({##1+.03},{.06+##2})%
+         \C({##1+.06},{.06+.8*##2})({##1+.09},{.06+.4*##2})({##1+.1},.06)\Z}}{%
+   \K\h@m\fancyqr@ea@egg{.5}{.08}{.34}{.84}\F\K\h@n\fancyqr@ea@egg{1.5}{.08}{.34}{.84}\F\K\h@o\fancyqr@ea@egg{2.5}{.08}{.34}{.84}\F
+   \K{cream}\T{.05}\R\M(.24,.38)\C(.4,.44)(.6,.44)(.76,.38)\M(1.24,.38)\C(1.4,.44)(1.6,.44)(1.76,.38)\M(2.24,.38)\C(2.4,.44)(2.6,.44)(2.76,.38)\S
+   \K{leaf}\T{.1}\R\M(.1,.07)\L(2.9,.07)\S\h@t{.14}{.2}\h@t{.28}{.12}\h@t{.7}{.18}\h@t{.84}{.1}\h@t{1.14}{.2}\h@t{1.3}{.12}%
+      \h@t{1.7}{.18}\h@t{1.86}{.1}\h@t{2.14}{.2}\h@t{2.3}{.12}\h@t{2.7}{.18}\h@t{2.84}{.1}\F}%
+% a daffodil
+\fancyqr@ea@F{daffodil}{\fancyqr@daffodil@chance}{.0./0x0/.0.}1{\def\h@p##1{\M(.5,.56)\C({.5+.2*cosd(##1-42)},{.56+.2*sind(##1-42)})%
+      ({.5+.4*cosd(##1-24)},{.56+.4*sind(##1-24)})({.5+.4*cosd(##1)},{.56+.4*sind(##1)})%
+      \C({.5+.4*cosd(##1+24)},{.56+.4*sind(##1+24)})({.5+.2*cosd(##1+42)},{.56+.2*sind(##1+42)})(.5,.56)\Z}}{%
+   \K{leaf}\M(.5,.02)\C(.36,.1)(.16,.3)(.1,.52)\C(.3,.42)(.46,.3)(.5,.02)\Z\M(.5,.02)\C(.64,.1)(.84,.3)(.9,.52)\C(.7,.42)(.54,.3)(.5,.02)\Z\F
+   \K{amber}\h@p{90}\h@p{30}\h@p{-30}\h@p{-90}\h@p{-150}\h@p{150}\F
+   \K{carrot}\O(.5,.56){.19}\F\K{carrot!60!black}\O(.5,.56){.11}\F}%
+% a ladybird
+\fancyqr@ea@F{ladybird}{\fancyqr@ladybird@chance}{.0./0x0/.0.}1{}{%
+   \K{coal}\T{.04}\R\M(.46,.9)\C(.44,.97)(.4,.98)(.36,.97)\M(.54,.9)\C(.56,.97)(.6,.98)(.64,.97)%
+      \M(.18,.6)\L(.06,.68)\M(.15,.42)\L(.04,.42)\M(.2,.22)\L(.09,.12)\M(.82,.6)\L(.94,.68)\M(.85,.42)\L(.96,.42)\M(.8,.22)\L(.91,.12)\S
+   \E(.5,.82){.17}{.13}\F\KK{red!75!black}\E(.5,.4){.34}{.38}\F
+   \K{coal}\T{.035}\M(.5,.78)\L(.5,.04)\S\O(.33,.54){.07}\O(.67,.54){.07}\O(.34,.28){.06}\O(.66,.28){.06}\F
+   \K{cream}\O(.43,.84){.03}\O(.57,.84){.03}\F}%
+% small eggs on the timing patterns where a dark module stands alone
+\def\fancyqr@ea@light{\fancyqr@dr@fit{\edef\fancyqr@dr@v{\fancyqr@dr@rand5}\fancyqr@D{ea}{tegg\fancyqr@dr@v}{}{%
+   \K{\fancyqr@ea@paint\fancyqr@dr@v}\fancyqr@ea@egg{.5}{.02}{.42}{.94}\F
+   \K{cream}\T{.06}\R\M(.17,.7)\C(.36,.75)(.64,.75)(.83,.7)\M(.15,.24)\C(.36,.17)(.64,.17)(.85,.24)\S}}}%
+\def\fancyqr@easter@tile#1#2#3#4{\FancyQrFigureTile{%
+   \ifnum\fancyqr@ontiming#1#2#3#4=11111 \FancyQrIfExtra{timing}\fancyqr@ea@light{\fancyqr@rounded@rect#1#2#3#4}%
+   \else\fancyqr@rounded@rect#1#2#3#4\fancyqr@ea@grass#1#2#3#4\fi}}%
+% blades of grass on a flat upper edge with free white above, pale and low
+\def\fancyqr@ea@grass#1#2#3#4{\ifnum\@up\ifnum\i=\@ne1\else0\fi\fancyqr@ontiming=\z@\ifnum#2#3<11
+   \ifcsname fancyqr@F@\the\numexpr\i-\@ne\relax @\the\j\endcsname\else
+   \ifnum\fancyqr@fig@hash{71}\i\j<\fancyqr@ea@gp\relax\FancyQrExtra{grass}{%
+      {\unitlength\qr@modulesize\edef\fancyqr@dr@v{\fancyqr@dr@var{72}4\fancyqr@ea@side#2{+}\fancyqr@ea@side#3{-}}%
+      \fancyqr@mixcolor{fancyqr@ea@leaf!\iffancyqr@hl@90\else50\fi!white}%
+      \fancyqr@D{ea}{grass\fancyqr@dr@v}{\def\h@b##1##2##3{\M({##1-.045},.99)\C({##1-.03},{1+.5*##2})({##1+##3*.4},{1+.8*##2})({##1+##3},{1+##2})%
+            \C({##1+##3*.5+.04},{1+.7*##2})({##1+.05},{1+.5*##2})({##1+.045},.99)\Z}%
+         \expandafter\fancyqr@ea@meadow\fancyqr@dr@v}{\h@g\F}}}\fi\fi\fi\fi}%
+% 1 if the corner (#2 + right, - left) is not open: a tile beside (#1) or above it
+\def\fancyqr@ea@side#1#2{\ifnum#1=\@ne1\else\ifnum\fancyqr@dr@white{\i-1}{\j#21}=\z@0\else1\fi\fi}%
+% the blades by the variant, none over a round corner (#2 right, #3 left)
+\def\fancyqr@ea@meadow#1#2#3{\def\h@g{\ifnum#3=\z@\h@b{.12}{.2+.03*#1}{-.06}\h@b{.26}{.3-.04*#1}{.05}\fi
+   \h@b{.44}{.24+.03*#1}{.05-.03*#1}\h@b{.56}{.34-.04*#1}{-.05}\ifnum#2=\z@\h@b{.72}{.2+.04*#1}{.06}\h@b{.88}{.28-.03*#1}{-.04}\fi}}%
+% the meadow: pale green ground on open white, patches by place and seed, with round
+% outer corners; it runs on half a module under the dark tiles beside it (they cover
+% it), so that no white shows between. It starts every code, after the figures are placed
+\def\fancyqr@ea@begin{\edef\fancyqr@ea@gp{\iffancyqr@faint@100\else\fpeval{round(100*\fancyqr@grass@chance)}\fi}%
+   \edef\fancyqr@ea@salt{\fancyqr@dr@rand{100}}\edef\fancyqr@ea@ms{\iffancyqr@faint@55\else42\fi}\gdef\fancyqr@ea@mon{0}%
+   \ifx\fancyqr@figures\@empty\else\fancyqr@fig@scan\let\fancyqr@fig@scan\relax\fi
+   \FancyQrExtra{meadow}{\gdef\fancyqr@ea@mon{1}\fancyqr@ea@patches}}%
+\def\fancyqr@ea@hm#1{\the\numexpr(#1)-100*(((#1)-50)/100)\relax}%
+% 100 for a ragged gap, else a number from 0 to 99 for the block (blocks of 5, in brick rows)
+\def\fancyqr@ea@mh#1#2{\ifnum\fancyqr@ea@hm{#1*53+#2*29+#1*#2*11+\fancyqr@ea@salt}<12 100\else
+   \fancyqr@ea@bh{\numexpr(#2+2)/5\relax}{#1}\fi}%
+\def\fancyqr@ea@bh#1#2{\fancyqr@ea@hm{((#2+2*#1)/5)*37+#1*91+((#2+2*#1)/5)*#1*7+3*\fancyqr@ea@salt}}%
+% 1 if the white module in row #1, column #2 is meadow
+\def\fancyqr@ea@m#1#2{\ifnum\fancyqr@ea@mon=\@ne\ifnum\numexpr#1\relax<\@ne0\else\ifnum\numexpr#1\relax>\@max@y0\else
+   \ifnum\numexpr#2\relax<\@ne0\else\ifnum\numexpr#2\relax>\@max@x0\else\ifnum\fancyqr@dr@white{#1}{#2}=\z@
+   \ifnum\numexpr#1\relax=7 0\else\ifnum\numexpr#2\relax=7 0\else
+   \ifcsname fancyqr@B@\the\numexpr#1@\the\numexpr#2\endcsname0\else
+   \ifcsname fancyqr@F@\the\numexpr#1+1@\the\numexpr#2\endcsname0\else\ifcsname fancyqr@F@\the\numexpr#1-1@\the\numexpr#2\endcsname0\else
+   \ifcsname fancyqr@F@\the\numexpr#1@\the\numexpr#2+1\endcsname0\else\ifcsname fancyqr@F@\the\numexpr#1@\the\numexpr#2-1\endcsname0\else
+   \ifnum\fancyqr@ea@mh{#1}{#2}<\fancyqr@ea@ms\space1\else0\fi\fi\fi\fi\fi\fi\fi\fi\else0\fi\fi\fi\fi\fi\else0\fi}%
+% the ground at a module: 1 meadow, 2 dark and free to run under, 0 else
+\def\fancyqr@ea@g#1#2{\ifnum\fancyqr@ea@m{#1}{#2}=\@ne1\else\ifnum\numexpr#1\relax<\@ne0\else\ifnum\numexpr#1\relax>\@max@y0\else
+   \ifnum\numexpr#2\relax<\@ne0\else\ifnum\numexpr#2\relax>\@max@x0\else\ifnum\fancyqr@dr@white{#1}{#2}=\@ne
+   \ifnum\numexpr#1\relax=7 0\else\ifnum\numexpr#2\relax=7 0\else
+   \ifcsname fancyqr@B@\the\numexpr#1@\the\numexpr#2\endcsname0\else\ifcsname fancyqr@F@\the\numexpr#1@\the\numexpr#2\endcsname0\else
+   2\fi\fi\fi\fi\else0\fi\fi\fi\fi\fi\fi}%
+\def\fancyqr@ea@ext#1{\ifcase#1 0\or.02\else.5\fi}%
+\def\fancyqr@ea@patches{{\unitlength\qr@modulesize\@tempcnta\z@
+   \@whilenum\@tempcnta<\@max@y\do{\advance\@tempcnta\@ne\@tempcntb\z@
+      \@whilenum\@tempcntb<\@max@x\do{\advance\@tempcntb\@ne
+         \ifnum\fancyqr@ea@m\@tempcnta\@tempcntb=\@ne\fancyqr@ea@cell\fi}}}}%
+\def\fancyqr@ea@cell{{\edef\@tempa{\fancyqr@ea@g{\@tempcnta-1}\@tempcntb\fancyqr@ea@g{\@tempcnta+1}\@tempcntb
+   \fancyqr@ea@g\@tempcnta{\@tempcntb-1}\fancyqr@ea@g\@tempcnta{\@tempcntb+1}}%
+   \put(\the\@tempcntb,\the\numexpr\@max@y-\@tempcnta\relax){\expandafter\fancyqr@ea@cell@\@tempa}}}%
+% the radius of a corner of the ground, #1 the side that it runs to, #2 the other
+\def\fancyqr@ea@cr#1#2{\ifnum#1=\tw@.5\else\ifnum#1#2=\z@.35\else0\fi\fi}%
+% up, down, left and right: a block that runs left and right under dark tiles and
+% one that runs up and down
+\def\fancyqr@ea@cell@#1#2#3#4{\fancyqr@mixcolor{green!60!yellow!\iffancyqr@hl@60\else26\fi!white}%
+   \fancyqr@ea@rr{-\fancyqr@ea@ext#3}0{1+\fancyqr@ea@ext#4}1%
+      {\fancyqr@ea@cr#3#2}{\fancyqr@ea@cr#4#2}{\fancyqr@ea@cr#4#1}{\fancyqr@ea@cr#3#1}%
+   \ifnum#1#2=\z@\else\fancyqr@ea@rr0{-\fancyqr@ea@ext#2}1{1+\fancyqr@ea@ext#1}%
+      {\fancyqr@ea@cr#2#3}{\fancyqr@ea@cr#2#4}{\fancyqr@ea@cr#1#4}{\fancyqr@ea@cr#1#3}\fi
+   \edef\fancyqr@dr@w{\fancyqr@ea@hm{\@tempcnta*17+\@tempcntb*43+\@tempcnta*\@tempcntb*5+2*\fancyqr@ea@salt}}%
+   \ifnum\fancyqr@dr@w<80 \fancyqr@ea@tuft\fi\ifnum\fancyqr@dr@w>35 \fancyqr@ea@bloom\fi}%
+\def\fancyqr@ea@rr#1#2#3#4#5#6#7#8{\moveto(\fpeval{#1+#5},\fpeval{#2})\lineto(\fpeval{#3-#6},\fpeval{#2})%
+   \curveto(\fpeval{#3-.45*#6},\fpeval{#2})(\fpeval{#3},\fpeval{#2+.45*#6})(\fpeval{#3},\fpeval{#2+#6})%
+   \lineto(\fpeval{#3},\fpeval{#4-#7})\curveto(\fpeval{#3},\fpeval{#4-.45*#7})(\fpeval{#3-.45*#7},\fpeval{#4})(\fpeval{#3-#7},\fpeval{#4})%
+   \lineto(\fpeval{#1+#8},\fpeval{#4})\curveto(\fpeval{#1+.45*#8},\fpeval{#4})(\fpeval{#1},\fpeval{#4-.45*#8})(\fpeval{#1},\fpeval{#4-#8})%
+   \lineto(\fpeval{#1},\fpeval{#2+#5})\curveto(\fpeval{#1},\fpeval{#2+.45*#5})(\fpeval{#1+.45*#5},\fpeval{#2})(\fpeval{#1+#5},\fpeval{#2})\closepath\fillpath}%
+% a tuft and a tiny flower in a meadow module, at places by the hash \fancyqr@dr@w
+\def\fancyqr@ea@tuft{\fancyqr@mixcolor{fancyqr@ea@leaf!\iffancyqr@hl@85\else30\fi!white}%
+   \put(\ifodd\fancyqr@dr@w\space.3\else.7\fi,.42){\fancyqr@D{ea}{tuft}{}{\M(-.04,0)\C(-.035,.1)(-.01,.18)(0,.26)\C(.01,.18)(.035,.1)(.04,0)\Z
+      \M(-.07,0)\C(-.07,.08)(-.1,.13)(-.17,.17)\C(-.11,.17)(-.04,.1)(-.015,0)\Z\M(.07,0)\C(.07,.08)(.1,.13)(.17,.17)\C(.11,.17)(.04,.1)(.015,0)\Z\F}}}%
+\def\fancyqr@ea@bloom{\edef\fancyqr@dr@v{\the\numexpr\fancyqr@dr@w-4*(\fancyqr@dr@w/4)+1\relax}%
+   \ifcase\fancyqr@dr@v\or\fancyqr@ea@tint{rose}\or\fancyqr@ea@tint{violet}\or\fancyqr@ea@tint{sky}\or\fancyqr@ea@tint{sun}\fi
+   \put(\ifodd\fancyqr@dr@w\space.7\else.3\fi,.64){\fancyqr@D{ea}{bloom}{}{\fancyqr@dr@studs05{.045}{.032}{90}\F}%
+      \fancyqr@ea@tint{amber}\fancyqr@D{ea}{bloomc}{}{\O(0,0){.028}\F}}}%
+\let\fancyqr@style@begin\fancyqr@ea@begin
+% finder cores: a painted egg in the grass, a flower or a nest of eggs, all dark
+\def\fancyqr@ea@core#1{\fancyqr@D{ea}{core#1}{}{%
+   \ifcase#1\space\K{moss!80!black}\O(0,0){1.5}\F\K{violet}\fancyqr@ea@egg0{-1.25}{.98}{2.55}\F
+      \K{rose}\T{.16}\R\M(-.8,.2)\L(-.5,.42)\L(-.25,.2)\L(0,.42)\L(.25,.2)\L(.5,.42)\L(.8,.2)\S
+      \K{amber}\fancyqr@dr@studs01{.0}{.15}0\O(-.5,-.4){.15}\O(.5,-.4){.15}\O(0,-.4){.15}\F
+   \or\K{violet!70!black}\O(0,0){1.5}\F\K{rose}\fancyqr@dr@studs08{.88}{.4}0\F\K{amber}\O(0,0){.46}\F
+   \else\K{wicker!70!black}\O(0,0){1.5}\F\K{wicker}\T{.1}\R\fancyqr@dr@spk0{18}{1.02}{1.36}0\S
+      \K{rose}\fancyqr@ea@egg{-.42}{-.75}{.44}{1.1}\F\K{sky}\fancyqr@ea@egg{.44}{-.75}{.44}{1.1}\F\K{amber}\fancyqr@ea@egg0{-.3}{.46}{1.15}\F\fi}}%
+\def\fancyqr@shape@easter#1#2#3{\fancyqr@dr@core{ea}{#1}{#2}3}%
+% pale flowers and butterflies in open white, strong where an extra is on display
+\def\fancyqr@ea@tint#1{\fancyqr@mixcolor{fancyqr@ea@#1!\iffancyqr@hl@85\else38\fi!white}}%
+\def\fancyqr@ea@field{%
+   \ifnum\fancyqr@dr@h<\iffancyqr@faint@45\else24\fi\relax
+      \ifnum\fancyqr@ea@m\@tempcnta\@tempcntb=\@ne\else\FancyQrExtra{flowers}{{\edef\fancyqr@dr@w{\the\numexpr\fancyqr@dr@h/8\relax}%
+         \fancyqr@ea@tint{leaf}\fancyqr@D{ea}{flst}{}{\T{.05}\R\M(.5,.06)\C(.5,.2)(.47,.3)(.5,.46)\S
+            \M(.5,.1)\C(.66,.1)(.74,.2)(.74,.28)\C(.6,.28)(.5,.2)(.5,.1)\Z\F}%
+         \ifcase\numexpr\fancyqr@dr@h-3*((\fancyqr@dr@h-1)/3)\relax\fancyqr@ea@tint{rose}\or\fancyqr@ea@tint{violet}\else\fancyqr@ea@tint{sky}\fi
+         \put(.5,.62){\fancyqr@D{ea}{flow\fancyqr@dr@w}{}{\fancyqr@dr@studs06{.19}{.11}{\fancyqr@dr@w*17}\F}}%
+         \fancyqr@ea@tint{sun}\fancyqr@D{ea}{flc}{}{\O(.5,.62){.1}\F}}}\fi%
+   \else\ifnum\fancyqr@dr@h>\iffancyqr@faint@55\else80\fi\relax
+      \FancyQrExtra{butterflies}{{\ifodd\fancyqr@dr@h\space\fancyqr@ea@tint{violet}\else\fancyqr@ea@tint{amber}\fi
+         \edef\fancyqr@dr@w{\the\numexpr\fancyqr@dr@h/7\relax}%
+         \put(.5,.5){\fancyqr@D{ea}{fly\fancyqr@dr@w}{\fancyqr@dr@turn{\fancyqr@dr@w*23}}{\E(-.2,.14){.17}{.14}\E(.2,.14){.17}{.14}%
+            \E(-.14,-.14){.12}{.13}\E(.14,-.14){.12}{.13}\F}}%
+         \fancyqr@ea@tint{coal}\put(.5,.5){\fancyqr@D{ea}{flb\fancyqr@dr@w}{\fancyqr@dr@turn{\fancyqr@dr@w*23}}{\T{.05}\R\M(0,-.2)\L(0,.22)\S}}}}\fi\fi}%
+\def\fancyqr@ea@decor{\fancyqr@dr@scatter\fancyqr@ea@field}%
+\FancyQrExtras{timing,grass,meadow,flowers,butterflies}%
+\iffancyqr@donor@\else\let\fancyqr@decor@after\fancyqr@ea@decor\fi
+% what another style gets with add=easter
+\FancyQrLend{begin}{\fancyqr@ea@begin}\FancyQrLend{tile}{\fancyqr@ea@grass}%
+\FancyQrLend{after}{\fancyqr@ea@decor}\FancyQrLend{extras}{grass,meadow,flowers,butterflies}%
+\FancyQrRoundedPatterns\fancyqr@easter@tile
+\FancyQrInnerRoundings
+\FancyQrStyleSet{%
+   r color=fancyqr@ea@earth,l color=fancyqr@ea@nut,background=green!45!yellow!7!white,%
+   finder=rounded,finder core=easter%
+}%

@@ -10,6 +10,7 @@ in CI:
 
     python3 tests/scan/scancheck.py --count 1000 --dpi 100 150 300
 """
+import shutil
 import argparse, os, random, string, subprocess, sys, tempfile
 from collections import Counter
 from pathlib import Path
@@ -17,8 +18,8 @@ from pathlib import Path
 import zxingcpp
 from PIL import Image
 
-STYLES = ["default", "rounded", "flat", "frame", "dots", "blobs", "glitch", "goo",
-          "glows", "halloween", "snow", "castle", "christmas"]
+STYLES = ["default"] + sorted(p.name[len("fancyqr-style-"):-len(".code")]
+                              for p in Path(__file__).parents[2].glob("fancyqr-style-*.code"))
 WORDS = ["fancy", "qr", "code", "castle", "ghost", "snow", "tree", "ulm", "tex", "ctan",
          "hello", "world", "pumpkin", "knight", "star", "river", "bench", "sledge"]
 REPO = Path(__file__).resolve().parents[2]
@@ -98,7 +99,7 @@ def main():
                         print(f"FAIL {decoder} {dpi}dpi {style} seed={seed} size={size}cm: {txt}")
                         if args.keep:
                             Path(args.keep).mkdir(parents=True, exist_ok=True)
-                            page.replace(Path(args.keep) / f"{style}-{seed}-{dpi}-{decoder}.png")
+                            shutil.copy(page, Path(args.keep) / f"{style}-{seed}-{dpi}-{decoder}.png")
     for style in args.styles:
         cells = ", ".join(f"{d} {fails[style, d]}/{tried[style, d]}" for d in ("zxing", "zbar"))
         print(f"{style:10} {cells}")

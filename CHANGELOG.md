@@ -1,5 +1,28 @@
 # Changelog
 
+## v2.6 (unreleased)
+
+A new easter style, thirteen new figures, much faster random styles, and a web page to configure codes.
+
+**New features:**
+
+- New `easter` style: painted eggs, rabbits, chicks, lambs, baskets, tulips, daffodils, willow twigs, carrots, ladybirds and butterflies in brown tiles on pale green, with meadows, grass on upper edges and pale flowers.
+- It lends its decorations to other styles (`add=easter`).
+- New figures: cat, cauldron and raven for `halloween`, windmill, chest and shield for `castle`, reindeer, gingerbread man and bell for `christmas`, and woolly hat, two penguins and mitten for `snow`.
+- `seed` also moves the figures and the details that depend on their place, so `castle` looks different for every seed.
+- `figures`, `no figures`, `extras` and `no extras` take a name for all its variants (`fence` for `fence/H` and `fence/V`).
+- A web page configures codes, compiles them and offers PDF, SVG and PNG: <https://eagleoutice.github.io/fancyqr/>.
+
+**Changes:**
+
+- Drawing is much faster: `glitch` about 20 times, `blobs` 11, `goo` 6, `snow` and `christmas` 2.
+- `glitch`, `blobs` and `goo` draw other shapes than v2.5 for the same `seed`. Codes of `halloween`, `castle`, `christmas` and `snow` with a `seed` place their figures anew; without a seed only the new figures are added.
+
+**Fixed bugs:**
+
+- The well of `castle` was drawn with the parts of the watchpost if both were in one document.
+- The finder cores of `christmas` were pale in a document after `\FancyQrExtraGallery`.
+
 ## [v2.5](https://github.com/EagleoutIce/fancyqr/tree/v2.5) (2026-10-18)
 
 [Full Changelog](https://github.com/EagleoutIce/fancyqr/compare/v2.4...v2.5)

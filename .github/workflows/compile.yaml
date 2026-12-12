@@ -88,6 +88,14 @@ jobs:
           packages: poppler-utils
           version: 1.0
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 'Test and build the web page'
+        run: |
+          node --test web/test.ts
+          bash web/build.sh
+
       - name: 'Generate previews'
         run: pdftoppm -png -r 300 -f 1 -l 1 qr-example.pdf preview
 
@@ -118,6 +126,10 @@ jobs:
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
             gh-pages
 
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -127,3 +139,18 @@ jobs:
             qr-minimal.pdf
             fancyqr-doc.pdf
             preview-1.png
+
+  # the page itself; Settings > Pages > Source has to be "GitHub Actions"
+  deploy:
+    if: github.repository == 'EagleoutIce/fancyqr' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

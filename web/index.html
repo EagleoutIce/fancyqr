@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fancyqr: QR codes drawn by LaTeX</title>
+<meta name="description" content="Configure a QR code of the LaTeX package fancyqr and download it as PDF, SVG or PNG.">
+<link rel="icon" href="thumbs/rounded.png">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>fancy<em>qr</em></h1>
+  <p>QR codes drawn by LaTeX.</p>
+</header>
+<form autocomplete="off">
+  <section aria-label="Options">
+    <label>Text <textarea name="text" rows="2" maxlength="1200" required spellcheck="false" autocomplete="off">https://example.org</textarea></label>
+    <fieldset id="styles"><legend>Style <button type="button" id="roll" title="Random style, seed and colors">Roll</button></legend></fieldset>
+    <details id="patterns" open><summary></summary>
+      <p>Click a pattern to switch it on or off. <button type="button">All</button> <button type="button">None</button></p>
+      <section></section></details>
+    <small id="hint"></small>
+    <div class="row">
+      <label>Error correction
+        <select name="level"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
+      <label>Quiet zone
+        <select name="zone"><option value="padding">yes</option><option value="tight">no</option></select></label>
+      <label>Seed <input name="seed" inputmode="numeric" type="number" min="0" max="999999" step="1" placeholder="random"></label>
+      <button type="button" id="reseed">New seed</button>
+    </div>
+    <div class="row">
+      <label>Colors
+        <select name="colors"><option value="">of the style</option><option value="gradient">gradient</option><option value="single">one color</option></select></label>
+      <fieldset class="row" data-for="gradient">
+        <input type="color" name="right" value="#7a1f3d" aria-label="First color, top left">
+        <input type="color" name="left" value="#1f3d7a" aria-label="Second color, bottom right">
+        <label>Angle <input type="range" name="angle" min="0" max="345" step="15" value="135"></label>
+      </fieldset>
+      <fieldset class="row" data-for="single"><input type="color" name="single" value="#22313f" aria-label="Color"></fieldset>
+    </div>
+    <div class="row">
+      <label>Image in the center <input type="file" name="image" accept="image/*"></label>
+      <fieldset class="row" data-for="image"><label>Image size <input type="range" name="imagesize" min="10" max="40" value="25"></label></fieldset>
+    </div>
+    <input type="hidden" name="nofigures"><input type="hidden" name="noextras">
+    <div id="more">
+      <label>More options <input name="more" role="combobox" aria-controls="keys" aria-expanded="false" placeholder="finder=circle,add=snow" spellcheck="false" autocapitalize="off"></label>
+      <ul id="keys" role="listbox" hidden></ul>
+    </div>
+  </section>
+  <section aria-label="Result">
+    <div id="stage"><img id="preview" alt="Compiled QR code"></div>
+    <p id="status" role="status"></p>
+    <label class="switch"><input type="checkbox" role="switch" name="auto" checked> Autocompile</label>
+    <button id="compile">Compile</button>
+    <div class="row">
+      <a download="fancyqr.pdf">PDF</a><a download="fancyqr.svg">SVG</a><a download="fancyqr.png">PNG</a>
+      <button type="button" id="copy">Copy LaTeX</button>
+    </div>
+    <pre id="source" tabindex="0" aria-label="LaTeX source"></pre>
+    <small id="privacy">Text, options and image go to the third-party service latex.ytotech.com as you type, so do not enter secrets.</small>
+  </section>
+</form>
+<footer>
+  <a href="fancyqr-doc.pdf">Manual</a>
+  <a href="https://ctan.org/pkg/fancyqr">CTAN</a>
+  <a href="https://github.com/EagleoutIce/fancyqr">GitHub</a>
+  <a class="button" href="https://github.com/EagleoutIce/fancyqr/issues/new" target="_blank" rel="noopener">Report an issue</a>
+</footer>
+</body>
+</html>

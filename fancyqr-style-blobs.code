@@ -1,38 +1,14 @@
 % style `blobs': every module is an irregular round blob
 % the directions of the twelve vertices, computed once
-\@tempcnta=\z@
-\loop\advance\@tempcnta by 30
-   \expandafter\edef\csname fancyqr@blob@cos\the\@tempcnta\endcsname{\fpeval{cos(\@tempcnta)}}%
-   \expandafter\edef\csname fancyqr@blob@sin\the\@tempcnta\endcsname{\fpeval{sin(\@tempcnta)}}%
-\ifnum\@tempcnta<360\relax\repeat
-\def\@fancy@qr@blobb{%
-\@tempcnta=\z@
-\roundjoin
-\roundcap
-\moveto(.5,.5)%
-\loop
-\advance\@tempcnta by 30
-\edef\rad{\fpeval{.3+.2*abs(rand())}}%
-\lineto(\fpeval{\csname fancyqr@blob@cos\the\@tempcnta\endcsname*\rad+.5},%
-        \fpeval{\csname fancyqr@blob@sin\the\@tempcnta\endcsname*\rad+.5})%
-\ifnum\@tempcnta<360\relax
-\repeat
-\fillpath
-}%
-\newpattern0000{\@fancy@qr@blobb}%
-\newpattern1000{\@fancy@qr@blobb}%
-\newpattern0001{\@fancy@qr@blobb}%
-\newpattern0100{\@fancy@qr@blobb}%
-\newpattern0010{\@fancy@qr@blobb}%
-\newpattern1100{\@fancy@qr@blobb}%
-\newpattern1010{\@fancy@qr@blobb}%
-\newpattern0101{\@fancy@qr@blobb}%
-\newpattern0011{\@fancy@qr@blobb}%
-\newpattern1001{\@fancy@qr@blobb}%
-\newpattern0110{\@fancy@qr@blobb}%
-\newpattern1111{\@fancy@qr@blobb}%
-\newpattern0111{\@fancy@qr@blobb}%
-\newpattern1011{\@fancy@qr@blobb}%
-\newpattern1101{\@fancy@qr@blobb}%
-\newpattern1110{\@fancy@qr@blobb}%
+\def\fancyqr@blob@dirs{}%
+\@for\@tempa:=30,60,90,120,150,180,210,240,270,300,330,360\do{%
+   \edef\fancyqr@blob@dirs{\fancyqr@blob@dirs{\fancyqr@sp{cos(\@tempa)}}{\fancyqr@sp{sin(\@tempa)}}}}%
+% a vertex in the direction #1, #2 (in sp), .3 to .5 modules from the center
+\def\fancyqr@blob@to#1#2{\ifx\relax#1\else
+   \fancyqr@int\@fq@r{19661+13107*\fancyqr@uni/65536}%
+   \lineto(\fancyqr@pt{32768+\@fq@r*#1/65536},\fancyqr@pt{32768+\@fq@r*#2/65536})%
+   \expandafter\fancyqr@blob@to\fi}%
+\def\fancyqr@blob@tile#1#2#3#4{\roundjoin\roundcap\moveto(.5,.5)%
+   \expandafter\fancyqr@blob@to\fancyqr@blob@dirs\relax\relax\fillpath}%
+\FancyQrSidePatterns\fancyqr@blob@tile
 \FancyQrStyleSet{finder=circle}%

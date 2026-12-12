@@ -1,6 +1,7 @@
 *.png
 build/
 *.zip
+*.curlopt
 build-private.lua
 
 # Created by https://www.toptal.com/developers/gitignore/api/vscode,linux,latex,git

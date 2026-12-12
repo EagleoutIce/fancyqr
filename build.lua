@@ -1,11 +1,12 @@
 #!/usr/bin/env texlua
 
--- Execute with ======================================================
--- l3build tag
--- l3build ctan
--- l3build upload
--- l3build clean
--- Settings ==========================================================
+-- l3build check           runs the tests
+-- l3build doc             compiles the manual
+-- l3build scan            scans random codes of every style
+-- l3build site            builds the web page into build/site, `serve` shows it
+-- l3build tag vX.Y        sets version and date, then commits, tags and pushes
+-- l3build release         tests, packs and checks the CTAN upload, sends nothing
+-- l3build upload          sends it to CTAN
 bundle = ""
 module = "fancyqr"
 ctanpkg = module
@@ -14,10 +15,27 @@ ctanpkg = module
 builddir = os.getenv("TMPDIR")
 if not builddir or builddir == "" then builddir = "build" end
 
--- Package date ======================================================
 packagedate = os.date("!%Y-%m-%d")
 
--- interacting with git ==============================================
+-- os.execute returns a boolean or the exit code, by the version of Lua
+function succeeds(cmd)
+    local ok = os.execute(cmd)
+    return ok == true or ok == 0
+end
+
+-- l3build keeps its own versions of these to itself
+local function readfile(name)
+    local file = assert(io.open(name, "rb"))
+    local content = file:read("a")
+    file:close()
+    return content
+end
+local function writefile(name, content)
+    local file = assert(io.open(name, "wb"))
+    file:write(content)
+    file:close()
+end
+
 function git(...)
     local args = {...}
     table.insert(args, 1, 'git')
@@ -26,7 +44,7 @@ function git(...)
     os.execute(cmd)
 end
 
--- replace version tags in .sty and -doc.tex files ===================
+-- replace version tags in .sty and -doc.tex files, l3build calls this before the hook
 tagfiles = {"*.sty", "*-doc.tex"}
 function update_tag(file, content, tagname, tagdate)
     tagdate = string.gsub(packagedate, "-", "/")
@@ -46,11 +64,10 @@ function update_tag(file, content, tagname, tagdate)
     return content
 end
 
--- committing retagged file and tag the commit =======================
 -- only the maintainer's checkout has it (it holds the upload token); `check`
 -- must still run on CI, where the file is absent
 if fileexists("build-private.lua") then
-    require('build-private.lua')
+    dofile("build-private.lua")
 end
 
 function tag_hook(tagname)
@@ -60,16 +77,9 @@ function tag_hook(tagname)
         return
     end
     -- fail if tag already exists locally
-    if os.execute("git rev-parse " .. tagname) == 0 then
+    if succeeds("git rev-parse -q --verify refs/tags/" .. tagname) then
         print("Tag '" .. tagname .. "' already exists locally")
         return
-    end
-    -- update the tag first
-    for _, file in ipairs(tagfiles) do
-        for _, file in ipairs(filelist(file)) do
-            local content = update_tag(file, readfile(file), tagname)
-            writefile(file, content)
-        end
     end
     -- the heading of the hand-written changelog entry
     local log = readfile("CHANGELOG.md")
@@ -95,7 +105,7 @@ function tag_hook(tagname)
     git("push")
 end
 
--- collecting files for ctan =========================================
+-- collecting files for ctan
 typesetfiles = { module .. "-doc.tex" }
 -- the manual externalizes its codes, see the key externalize
 typesetopts = "-interaction=nonstopmode -shell-escape"
@@ -124,30 +134,36 @@ packtdszip = false
 -- Preserve structure for CTAN
 flatten = true
 
--- uploading to ctan (l3build upload <version>) =======================
+-- the version of fancyqr.sty, and what CHANGELOG.md says about it in its first
+-- paragraph, which is what CTAN announces
+local version = readfile(module .. ".sty"):match("\\ProvidesPackage{.-}%[%S+ version (v[%d.]+)")
+local function announcement()
+    local entry = ("\n" .. readfile("CHANGELOG.md")):match("\n## %[?" .. version:gsub("%p", "%%%0") .. "[^\n]*\n(.-)\n## ") or ""
+    for paragraph in (entry .. "\n\n"):gmatch("%s*(.-)\n\n") do
+        if paragraph ~= "" and not paragraph:match("^[%[*-]") then return (paragraph:gsub("\n", " ")) end
+    end
+end
+
+-- every address once: the web page, the repository and its issues
+local repository = "https://github.com/EagleoutIce/" .. module
 uploadconfig = {
     pkg          = ctanpkg,
+    version      = version,
     author       = "Florian Sihler",
     uploader     = "Florian Sihler",
     email        = "florian.sihler@uni-ulm.de",
     license      = "lppl1.3c",
     summary      = "Fancy QR-Codes with the qrcode package",
     ctanPath     = "/macros/latex/contrib/" .. ctanpkg,
-    repository   = "https://github.com/EagleoutIce/" .. ctanpkg,
-    home         = "https://github.com/EagleoutIce/" .. ctanpkg,
-    development  = "https://github.com/EagleoutIce/" .. ctanpkg,
-    bugtracker   = "https://github.com/EagleoutIce/" .. ctanpkg .. "/issues",
-    support      = "https://github.com/EagleoutIce/" .. ctanpkg .. "/issues",
-    announcement = "Version 2.5 adds the styles halloween, snow, castle and christmas "
-        .. "with figures and decorations, mixes decorations of one style into another "
-        .. "(add=), places figures by hand, keeps each code in a file for faster later "
-        .. "runs and draws whole-code backgrounds. See CHANGELOG.md for all changes.",
+    home         = "https://eagleoutice.github.io/" .. module .. "/",
+    repository   = repository,
+    bugtracker   = repository .. "/issues",
+    announcement = announcement(),
     note         = "Built with l3build; the manual needs the xlistings package from "
         .. "https://github.com/EagleoutIce/xlistings to be rebuilt.",
     update       = true,
 }
 
--- tests =============================================================
 -- fancyqr.sty and the fancyqr-style-*.code files are part of `installfiles`,
 -- so every check runs against the copies from this repository and not against
 -- whatever is installed in the TeX tree
@@ -160,10 +176,8 @@ checkformat    = "latex"
 -- text beyond ASCII is handled differently by every engine
 checkconfigs   = {"build", "config-unicode"}
 
--- cleanup ===========================================================
 cleanfiles = { module .. "-ctan.curlopt", module .. "-ctan.zip"}
 
--- scanning ==========================================================
 -- `l3build scan` draws random codes over all styles and scans them with zxing
 -- and ZBar, see tests/scan/scancheck.py; SCAN_COUNT, SCAN_DPI (e.g. "100 300")
 -- and SCAN_STYLES narrow it, or names as in `l3build scan 100 castle 150dpi`;
@@ -191,5 +205,39 @@ target_list.scan = {
         print("Executing: " .. cmd)
         local ok, _, code = os.execute(cmd)
         return (ok == true or ok == 0) and 0 or (code or 1)
+    end
+}
+
+-- the web page, see web/; none of it goes to CTAN
+for name, desc in pairs({site = "Builds the web page into build/site", serve = "Builds and shows the web page locally"}) do
+    target_list[name] = {
+        desc = desc,
+        func = function() return succeeds("bash web/build.sh" .. (name == "serve" and " serve" or "")) and 0 or 1 end
+    }
+end
+
+-- all that comes before an upload, without sending anything
+target_list.release = {
+    desc = "Tests and packs the release and checks it for CTAN, sends nothing",
+    func = function()
+        if not uploadconfig.announcement then
+            print("CHANGELOG.md has no summary paragraph for " .. version)
+            return 1
+        end
+        for _, target in ipairs({"check", "ctan", "upload --dry-run"}) do
+            if not succeeds("l3build " .. target) then return 1 end
+        end
+        -- only what belongs to the package may be in the archive
+        local zip = io.popen("unzip -Z1 " .. ctanpkg .. "-ctan.zip")
+        for file in zip:lines() do
+            local name = file:gsub("^" .. ctanpkg .. "/", "")
+            if not (name == "" or name:match("^fancyqr[%w-]*%.%a+$") or name:match("^qr%-%a+%.%a+$")
+                or name:match("^%u+%.md$") or name == "LICENSE") then
+                print("Not part of the package: " .. file)
+                return 1
+            end
+        end
+        print("\n" .. version .. " is ready. Send it with: l3build upload")
+        return 0
     end
 }

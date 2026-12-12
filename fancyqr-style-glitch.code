@@ -9,46 +9,40 @@
 \@ifundefined{fancyqr@glitch@detach}{\def\fancyqr@glitch@detach{.3}}{}%
 \@ifundefined{fancyqr@glitch@gap}{\def\fancyqr@glitch@gap{.06}}{}%
 \@ifundefined{fancyqr@glitch@ghost}{\def\fancyqr@glitch@ghost{26}}{}%
+% the directions of the eight vertices in sp, computed once
+\def\fancyqr@glitch@dirs{}%
+\@for\@tempa:=45,90,135,180,225,270,315\do{%
+   \edef\fancyqr@glitch@dirs{\fancyqr@glitch@dirs{\fancyqr@sp{cosd(\@tempa)}}{\fancyqr@sp{sind(\@tempa)}}}}%
+% the settings in sp, once per code
+\def\fancyqr@style@begin{%
+   \@for\@tempa:=tear,radius,spread,bleed,detach,gap\do{%
+      \expandafter\edef\csname fancyqr@glitch@s@\@tempa\endcsname{\fancyqr@sp{\csname fancyqr@glitch@\@tempa\endcsname}}}%
+   \edef\fancyqr@glitch@ghosts{\fpeval{round(min(100,1.8*\fancyqr@glitch@ghost))}}}%
 % how far the shard reaches towards a neighbour: the full bleed, or a gap if
 % this side tore off
-\def\fancyqr@glitch@reach#1#2{%
-\edef#1{\fpeval{#2=0 ? 0 : (rand()<\fancyqr@glitch@detach
-   ? -\fancyqr@glitch@gap : \fancyqr@glitch@bleed)}}%
-}%
-% the directions of the eight vertices, computed once
-\@tempcnta=\z@
-\loop
-   \expandafter\edef\csname fancyqr@glitch@cos\the\@tempcnta\endcsname{\fpeval{cosd(\@tempcnta)}}%
-   \expandafter\edef\csname fancyqr@glitch@sin\the\@tempcnta\endcsname{\fpeval{sind(\@tempcnta)}}%
-   \advance\@tempcnta by 45
-\ifnum\@tempcnta<360\relax\repeat
-\def\fancyqr@glitch@vertex{%
-\edef\@fq@r{\fpeval{\fancyqr@glitch@radius+\fancyqr@glitch@spread*rand()}}%
-\edef\@fq@x{\fpeval{.5+\@fq@r*\csname fancyqr@glitch@cos\the\@tempcnta\endcsname}}%
-\edef\@fq@y{\fpeval{.5+\@fq@r*\csname fancyqr@glitch@sin\the\@tempcnta\endcsname}}%
-\edef\@fq@x{\fpeval{\@fq@x+(\@fq@x>.5 ? \fancyqr@glitch@rr : -\fancyqr@glitch@rl)}}%
-\edef\@fq@y{\fpeval{\@fq@y+(\@fq@y>.5 ? \fancyqr@glitch@ru : -\fancyqr@glitch@rd)}}%
-}%
+\def\fancyqr@glitch@reach#1#2{\edef#1{\ifnum#2=\z@0\else
+   \ifnum\fancyqr@uni<\fancyqr@glitch@s@detach\space-\fancyqr@glitch@s@gap\else\fancyqr@glitch@s@bleed\fi\fi}}%
+% #1 to the vertex in the direction #2, #3
+\def\fancyqr@glitch@vertex#1#2#3{%
+   \fancyqr@int\@fq@r{\fancyqr@glitch@s@radius+\fancyqr@glitch@s@spread*\fancyqr@uni/65536}%
+   #1(\fancyqr@pt{32768+\@fq@r*(#2)/65536\ifnum#2>\z@+(\fancyqr@glitch@rr)\else-(\fancyqr@glitch@rl)\fi},%
+      \fancyqr@pt{32768+\@fq@r*(#3)/65536\ifnum#3>\z@+(\fancyqr@glitch@ru)\else-(\fancyqr@glitch@rd)\fi})}%
+\def\fancyqr@glitch@to#1#2{\ifx\relax#1\else\fancyqr@glitch@vertex\lineto{#1}{#2}\expandafter\fancyqr@glitch@to\fi}%
 \def\fancyqr@glitch@shard#1#2#3#4{%
-\roundjoin\roundcap
-\fancyqr@glitch@reach\fancyqr@glitch@ru{#1}\fancyqr@glitch@reach\fancyqr@glitch@rl{#2}%
-\fancyqr@glitch@reach\fancyqr@glitch@rr{#3}\fancyqr@glitch@reach\fancyqr@glitch@rd{#4}%
-\@tempcnta=\z@ \fancyqr@glitch@vertex
-\moveto(\@fq@x,\@fq@y)%
-\loop\advance\@tempcnta by 45
-   \ifnum\@tempcnta<360\relax \fancyqr@glitch@vertex\lineto(\@fq@x,\@fq@y)\fi
-\ifnum\@tempcnta<360\relax\repeat
-\closepath\fillpath
-}%
+   \roundjoin\roundcap
+   \fancyqr@glitch@reach\fancyqr@glitch@ru{#1}\fancyqr@glitch@reach\fancyqr@glitch@rl{#2}%
+   \fancyqr@glitch@reach\fancyqr@glitch@rr{#3}\fancyqr@glitch@reach\fancyqr@glitch@rd{#4}%
+   \fancyqr@glitch@vertex\moveto{65536}{0}%
+   \expandafter\fancyqr@glitch@to\fancyqr@glitch@dirs\relax\relax
+   \closepath\fillpath}%
 \def\fancyqr@glitch@ghosttile#1#2#3#4#5#6{%
-\put(\fpeval{#1\fancyqr@glitch@tear*rand()},\fpeval{.4*\fancyqr@glitch@tear*(rand()-.5)}){%
-   \fancyqr@mixcolor{.!#2}\fancyqr@glitch@shard{#3}{#4}{#5}{#6}}%
-}%
+   \put(\fancyqr@pt{#1\fancyqr@glitch@s@tear*\fancyqr@uni/65536},%
+        \fancyqr@pt{\fancyqr@glitch@s@tear*(\fancyqr@uni-32768)/163840}){%
+      \fancyqr@mixcolor{.!#2}\fancyqr@glitch@shard{#3}{#4}{#5}{#6}}}%
 \def\fancyqr@glitch@tile#1#2#3#4{%
-\ifcase\fancyqr@pass\or
-   \fancyqr@glitch@ghosttile-\fancyqr@glitch@ghost{#1}{#2}{#3}{#4}\or
-   \fancyqr@glitch@ghosttile+{\fpeval{round(min(100,1.8*\fancyqr@glitch@ghost))}}{#1}{#2}{#3}{#4}\else
-   \fancyqr@glitch@shard{#1}{#2}{#3}{#4}\fi
-}%
+   \ifcase\fancyqr@pass\or
+      \fancyqr@glitch@ghosttile-\fancyqr@glitch@ghost{#1}{#2}{#3}{#4}\or
+      \fancyqr@glitch@ghosttile+\fancyqr@glitch@ghosts{#1}{#2}{#3}{#4}\else
+      \fancyqr@glitch@shard{#1}{#2}{#3}{#4}\fi}%
 \FancyQrSidePatterns\fancyqr@glitch@tile
 \FancyQrPasses{3}%
